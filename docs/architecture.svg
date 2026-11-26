@@ -23,7 +23,7 @@
     <rect x="20" y="230" width="180" height="240" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
     <text x="110" y="255" text-anchor="middle" font-size="15" font-weight="700" fill="#c0392b">DMZ</text>
     <text x="110" y="280" text-anchor="middle" font-weight="700">ctdmz</text>
-    <text x="110" y="305" text-anchor="middle">NPMplus</text>
+    <text x="110" y="305" text-anchor="middle">Traefik</text>
     <text x="110" y="323" text-anchor="middle" fill="#4b5563">reverse proxy</text>
     <text x="110" y="348" text-anchor="middle">CrowdSec agent</text>
     <text x="110" y="366" text-anchor="middle" fill="#4b5563">AppSec as WAF</text>

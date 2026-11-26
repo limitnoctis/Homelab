@@ -14,10 +14,11 @@ Each project shows what I built, why I made each decision, which trade-offs I ac
 |---|---|---|---|
 | 01 | [Segmented homelab with Ubuntu and Docker](projects/01-ubuntu-docker.md) | Network segmentation with OPNsense based on privilege, reverse proxy with WAF, CrowdSec bans enforced at the firewall, Wazuh and Checkmk on every host, self-hosted VPN for networks that block UDP | Superseded by 02 |
 | 02 | [Migration to AlmaLinux and rootless Podman](projects/02-migration-almalinux-podman.md) | Finding and fixing weaknesses in my own setup: rootless containers with SELinux, one Linux user per service, egress through a proxy with an allowlist, keys moved out of the DMZ, data migration between UID ranges without reassigning permissions | Done |
-| 03 | [Local AI with Strata](projects/03-local-ai-strata.md) | A language model running on my own GPU for anything involving sensitive data, with Open WebUI as interface, web search through my own SearXNG and a knowledge base synced automatically from my Obsidian homelab notes | In progress |
+| 03 | [Local AI](projects/03-local-ai-strata.md) | An offline local model with knowledge bases for my homelab and OSINT self-audits, plus a cloud pipe: sensitive data replaced locally, research by Claude and review by Codex in a sandbox VM, web search enforced in code | In progress |
 | 04 | [Per-host egress allowlists](projects/04-squid-per-host-allowlists.md) | Least privilege for outbound traffic: each server may only reach the domains it actually needs, instead of all servers sharing one allowlist | Done |
 | 05 | Notification server for bans | Self-hosted push notifications (ntfy) when CrowdSec bans an IP, so attacks are noticed right away instead of in the dashboard later | Planned |
-| 06 | [Malware detection with Wazuh, YARA and ClamAV](projects/06-malware-detection-wazuh.md) | Real-time YARA scans of new and changed files on every container host, nightly ClamAV scans where outside files are stored, all findings in Wazuh | In progress |
+| 06 | [SIEM: malware and network intrusion detection](projects/06-siem-wazuh.md) | Wazuh as central SIEM: Suricata on the firewall for WAN and DMZ, real-time YARA scans of new and changed files on every container host, nightly ClamAV scans where outside files are stored | In progress |
+| 07 | [Automation with Ansible](projects/07-automation-ansible.md) | Playbooks for new VMs and automatic OS updates with staggered reboots, secrets per host in Ansible Vault, no always-on control node. Next: container image updates with Renovate and pull-based deployment | In progress |
 
 **Short on time?** Read [Project 02](projects/02-migration-almalinux-podman.md). It shows how I review a running setup, weigh trade-offs and rebuild it step by step.
 
@@ -31,10 +32,10 @@ Each project shows what I built, why I made each decision, which trade-offs I ac
 | Firewall & routing | OPNsense, networks on separate bridges |
 | DNS | Unbound with ad and tracker blocklists, DNSSEC, DNS over TLS to Quad9 |
 | Containers | AlmaLinux 10, rootless Podman, SELinux, one Linux user per service |
-| Reverse proxy | NPMplus with CrowdSec AppSec as WAF |
+| Reverse proxy | Traefik with CrowdSec bouncer plugin and AppSec as WAF, one config file per service |
 | Intrusion prevention | CrowdSec, central LAPI in the admin network, bans enforced at the firewall |
 | Egress | Squid with a domain allowlist |
-| Monitoring & SIEM | Wazuh, Checkmk, Loki + Grafana + Alloy |
+| Monitoring & SIEM | Wazuh, Suricata, Checkmk, Loki + Grafana + Alloy |
 | Remote access | WireGuard, NetBird (self-hosted, relay only) |
 
 ## Documentation

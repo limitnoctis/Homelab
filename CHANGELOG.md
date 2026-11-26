@@ -1,6 +1,9 @@
 # Changelog
 
 ## 2026-11
+- Ansible: playbooks for new AlmaLinux VMs, automatic OS updates with staggered reboots on all VMs
+- Suricata on OPNsense for WAN and DMZ in detection mode, alerts in Wazuh; project 06 renamed to SIEM
+- Reverse proxy switched from NPMplus to Traefik: one YAML file per virtual host, shared middlewares with the ACL, CrowdSec bouncer plugin
 - Malware detection: FIM + YARA on all container hosts, nightly ClamAV on `ctsrv`, findings in Wazuh
 - Squid allowlist split by purpose and assigned per host
 - Checkmk moved to AlmaLinux 10, Podman monitoring on all container hosts

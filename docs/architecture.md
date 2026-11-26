@@ -30,13 +30,17 @@ All three container hosts are built the same way:
 
 | Host | Network | Services (one user each) |
 |---|---|---|
-| `ctdmz` | DMZ | NPMplus with CrowdSec agent and AppSec, Alloy |
+| `ctdmz` | DMZ | Traefik with CrowdSec agent and AppSec, Alloy |
 | `ctsrv` | SRV | SearXNG, CouchDB, Paperless-ngx, Gitea, Immich |
 | `ctadm` | ADM | CrowdSec LAPI, Loki + Grafana, Vaultwarden, NetBird |
 
 ## Security components
 
-**Reverse proxy:** NPMplus on `ctdmz` with a wildcard certificate via DNS-01 challenge. Internal services are only reachable from LAN and VPN through access lists. Runs in host network mode so that real client IPs reach CrowdSec and the access lists.
+**Reverse proxy:** Traefik on `ctdmz`, rootless under its own user and in its own isolated Podman network.
+- Configuration as files: one YAML file per virtual host, so each service can be read, changed and versioned on its own.
+- Shared middlewares are collected in one file: the CrowdSec bouncer and the IP allowlist that acts as the ACL. A virtual host only references them.
+- Internal services are limited to LAN and VPN by the allowlist middleware.
+- Logs are labeled independently of the proxy software, so dashboards survive a future switch.
 
 **CrowdSec:**
 - Agent with AppSec on `ctdmz` reads the proxy logs and inspects requests as a WAF
@@ -47,6 +51,7 @@ All three container hosts are built the same way:
 
 **Monitoring and SIEM:**
 - Wazuh with agents on every host, including OPNsense, Proxmox and PBS
+- Network intrusion detection: Suricata on OPNsense for WAN and DMZ, alerts read by the Wazuh agent on the firewall
 - Malware detection: real-time file monitoring with YARA scans on all container hosts, a nightly ClamAV scan on `ctsrv`, findings reported to Wazuh
 - Checkmk for availability and resources, with Podman monitoring through the Podman API of each service user
 - Security dashboard in Grafana: Alloy ships the proxy logs, CrowdSec the alerts, and Grafana queries active bans directly from the LAPI

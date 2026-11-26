@@ -101,3 +101,21 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 **Before:** Checkmk ran on Ubuntu 26.04, with the same Wazuh false positives as the container hosts.
 
 **Decision:** A dedicated AlmaLinux 10 VM in the admin network, not on `ctadm`, so monitoring stays independent of the hosts it monitors. Migrated with `omd backup` and `omd restore` on an identical version.
+
+---
+
+## Traefik instead of NPMplus
+*After Project 02*
+
+**Before:** NPMplus, a web interface on top of nginx. Proxy hosts and access lists were clicked together in the browser, and the admin interface with Node.js ran in the DMZ.
+
+**Decision:** Traefik with the CrowdSec bouncer plugin and AppSec, rootless under its own user.
+
+- **nginx vulnerabilities:** in 2026, nginx had several serious vulnerabilities, some of them allowing remote code execution. The reverse proxy is the only host that faces the internet, so it should run on a code base with a better track record.
+- **Certificate-based zero trust access:** I plan to publish services with strong authentication instead of hiding everything behind a VPN. Traefik can require client certificates per router, which is the basis for that.
+- **Configuration as files:** one YAML file per virtual host. The middlewares, such as the CrowdSec bouncer and the IP allowlist as ACL, are collected in one place, and each virtual host only references them. An access rule is changed once and applies everywhere.
+- **No admin web interface** in the DMZ anymore.
+
+**Rejected:** Caddy. Building it with the CrowdSec module needs `xcaddy`, which downloads Go modules from many hosts. That would have meant a broad egress rule in Squid.
+
+**Cost:** No web interface for quick changes, every change is a file edit. The log labels in Loki were renamed to be independent of the proxy, so the dashboards had to be adjusted once.

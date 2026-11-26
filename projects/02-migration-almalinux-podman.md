@@ -48,13 +48,13 @@ A walk through an attack on the setup, from the outside in. At each step: what s
 
 **2. Attacking the reverse proxy**
 - CrowdSec AppSec inspects every request as a WAF. Scans and repeated WAF hits lead to bans that the firewall enforces on all ports.
-- The proxy's admin interface is not reachable from the internet, only from admin devices and trusted VPN peers.
-- *Limit:* an unknown vulnerability in NPMplus or a proxied service gets through the WAF.
+- The proxy has no admin web interface. Its configuration lives in files on the host.
+- *Limit:* an unknown vulnerability in Traefik or a proxied service gets through the WAF.
 
 **3. Code execution in a container**
 - The container runs rootless. Root inside it is the unprivileged service user on the host.
 - SELinux confines the container process and its labeled volumes.
-- *Limit:* on `ctdmz`, NPMplus, the CrowdSec agent and Alloy run under the same user. Whoever controls NPMplus also controls the agent and could use its credentials to lift bans.
+- *Limit:* on `ctdmz`, Traefik, the CrowdSec agent and Alloy run under the same user. Whoever controls Traefik also controls the agent and could use its credentials to lift bans.
 
 **4. Escaping to the host**
 - The attacker lands as an unprivileged user without sudo, owning no file of any other service.
@@ -83,4 +83,3 @@ A walk through an attack on the setup, from the outside in. At each step: what s
 
 - **Pentest VM.** A pentest VM in the LAN still has an allow-any rule. It will be restricted to the networks and ports actually needed.
 - **CrowdSec agent credentials.** The agent's machine credentials in the DMZ can still delete bans through the API, see [CrowdSec LAPI into the admin network](../docs/design-decisions.md#crowdsec-lapi-into-the-admin-network).
-- **Proxy admin interface.** The NPMplus admin interface with Node.js still runs in the DMZ. It's only reachable from admin devices and trusted VPN peers.

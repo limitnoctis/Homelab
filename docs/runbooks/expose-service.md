@@ -19,11 +19,11 @@ sudo firewall-cmd --reload
 
 On the reverse proxy's network interface, add a pass rule from the reverse proxy to the container host on that port, above the interface's block rule. Several ports of one service go into one port alias.
 
-## 4. Reverse proxy: add the proxy host
+## 4. Reverse proxy: add the virtual host
 
-Create a proxy host pointing to the host IP and port. Internal services get the access list for LAN and VPN.
+Create a new YAML file for the service in Traefik's dynamic configuration folder. It holds one router with the service's hostname and one service with the host IP and port as target.
 
-Services with their own location blocks, such as gRPC or WebSockets for NetBird, need the target and port changed there as well.
+The router only references the shared middlewares, it doesn't define its own. Internal services get the middleware chain with the IP allowlist for LAN and VPN. Traefik picks up the new file without a restart.
 
 ## 5. Test from the inside out
 
@@ -39,4 +39,4 @@ The first place that fails shows where the problem is:
 |---|---|
 | the container host | the service itself, check its container and logs |
 | the reverse proxy | firewalld or the OPNsense rule |
-| only in the browser | the proxy host configuration |
+| only in the browser | the virtual host file or a middleware |

@@ -2,11 +2,11 @@
 
 | Service | Purpose | Host / user | Network | Reachable from |
 |---|---|---|---|---|
-| OPNsense | Firewall, routing, DNS, NTP, DHCP, CrowdSec firewall bouncer | own VM | all | internal |
+| OPNsense | Firewall, routing, DNS, NTP, DHCP, CrowdSec firewall bouncer, Suricata IDS | own VM | all | internal |
 | Squid | Egress proxy with domain allowlist | own LXC | PRX | server networks |
-| NPMplus | Reverse proxy, certificates, access lists | `ctdmz` / `npmplus` | DMZ | public |
-| CrowdSec agent + AppSec | Log analysis, WAF | `ctdmz` / `npmplus` | DMZ | local only |
-| Alloy | Ships proxy logs to Loki | `ctdmz` / `npmplus` | DMZ | – |
+| Traefik | Reverse proxy, certificates, ACL middleware | `ctdmz` / `traefik` | DMZ | public |
+| CrowdSec agent + AppSec | Log analysis, WAF | `ctdmz` / `traefik` | DMZ | local only |
+| Alloy | Ships proxy logs to Loki | `ctdmz` / `traefik` | DMZ | – |
 | CrowdSec LAPI | Decision database, bans | `ctadm` / `crowdsec` | ADM | reverse proxy, OPNsense |
 | Loki + Grafana | Security dashboard | `ctadm` / `secmon` | ADM | internal |
 | Vaultwarden | Password vault | `ctadm` / `vaultwarden` | ADM | internal |
@@ -20,4 +20,4 @@
 | Immich | Photo management | `ctsrv` / `immich` | SRV | internal |
 | PBS | Backups | own host | LAN | internal |
 
-"Internal" means: from LAN and VPN only, enforced by access lists in the reverse proxy.
+"Internal" means: from LAN and VPN only, enforced by the IP allowlist middleware in the reverse proxy.
