@@ -46,8 +46,8 @@ podman unshare chown <container-uid>:<container-gid> <volume-directory>
 
 | Docker | Podman |
 |---|---|
-| Short image names like `grafana/grafana` | Full names including the registry, like `docker.io/grafana/grafana`. Podman doesn't guess. |
-| `restart: unless-stopped` | `restart: always`, otherwise the container doesn't come back after a reboot |
+| Short image names like `grafana/grafana` | Full names including the registry and a fixed version tag, like `docker.io/grafana/grafana:<version>`. Podman doesn't guess, and I don't want `latest`. |
+| `restart: unless-stopped` | `restart: always`, so Podman restarts a container that crashed. After a reboot, `compose-up.service` starts the stack |
 | Ports published on all interfaces | Ports bound to the host's own IP |
 | Bind mounts without options | Add `:Z` to every bind mount so SELinux allows the container to read it |
 | External or named networks | The default network with the driver option `isolate: "true"` |

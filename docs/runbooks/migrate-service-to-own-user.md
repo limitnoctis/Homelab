@@ -84,12 +84,13 @@ Recreate each secret from its file with `podman secret create`, then delete the 
 
 ## 6. Start
 
+The container setup playbook puts the user unit `compose-up.service` in place. It runs `podman-compose up -d` for the user's stack. Enable it as the new user:
+
 ```bash
-systemctl --user enable --now podman-restart.service
-podman-compose up -d
+systemctl --user enable --now compose-up.service
 ```
 
-`podman-restart.service` starts the containers after a reboot, but only those with `restart: always` in the compose file.
+I don't use `podman-restart.service` anymore. It only starts containers that already exist and have `restart: always`. `compose-up.service` starts the stack from the compose file, so after a reboot the containers run the way the file says.
 
 ## 7. Test and clean up
 

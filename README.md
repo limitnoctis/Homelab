@@ -18,7 +18,8 @@ Each project shows what I built, why I made each decision, which trade-offs I ac
 | 04 | [Per-host egress allowlists](projects/04-squid-per-host-allowlists.md) | Least privilege for outbound traffic: each server may only reach the domains it actually needs, instead of all servers sharing one allowlist | Done |
 | 05 | Notification server for bans | Self-hosted push notifications (ntfy) when CrowdSec bans an IP, so attacks are noticed right away instead of in the dashboard later | Planned |
 | 06 | [SIEM: malware and network intrusion detection](projects/06-siem-wazuh.md) | Wazuh as central SIEM: Suricata on the firewall for WAN and DMZ, real-time YARA scans of new and changed files on every container host, nightly ClamAV scans where outside files are stored | In progress |
-| 07 | [Automation with Ansible](projects/07-automation-ansible.md) | Playbooks for new VMs and automatic OS updates with staggered reboots, secrets per host in Ansible Vault, no always-on control node. Next: container image updates with Renovate and pull-based deployment | In progress |
+| 07 | [Automation with Ansible](projects/07-automation-ansible.md) | Playbooks for new VMs and automatic OS updates with staggered reboots, secrets per host in Ansible Vault, no always-on control node, container images pinned. Next: Renovate and push-based deployment, after the docs are up to date | In progress |
+| 08 | [Private client CA](projects/08-client-ca.md) | My own CA with an offline root on an encrypted USB stick. Services can be public, but only for devices with my certificate. Immich is the first one | In progress |
 
 **Short on time?** Read [Project 02](projects/02-migration-almalinux-podman.md). It shows how I review a running setup, weigh trade-offs and rebuild it step by step.
 

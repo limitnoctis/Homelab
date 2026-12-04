@@ -11,13 +11,17 @@
 | Loki + Grafana | Security dashboard | `ctadm` / `secmon` | ADM | internal |
 | Vaultwarden | Password vault | `ctadm` / `vaultwarden` | ADM | internal |
 | NetBird | Mesh VPN, management + relay | `ctadm` / `netbird` | ADM | public via proxy |
+| Gitea | Git server | `ctadm` / `gitea` | ADM | internal; Git over SSH goes to the host directly |
 | Wazuh | SIEM, agents on every host | own VM | ADM | internal |
 | Checkmk | Availability, resources, Podman | own VM (AlmaLinux) | ADM | internal |
 | SearXNG | Metasearch | `ctsrv` / `searxng` | SRV | internal |
 | CouchDB | Obsidian sync | `ctsrv` / `couchdb` | SRV | internal |
 | Paperless-ngx | Document management | `ctsrv` / `paperless` | SRV | internal |
-| Gitea | Git server | `ctsrv` / `gitea` | SRV | internal |
-| Immich | Photo management | `ctsrv` / `immich` | SRV | internal |
+>>>
+
+| Immich | Photo management | `ctsrv` / `immich` | SRV | public, client certificate required |
 | PBS | Backups | own host | LAN | internal |
 
 "Internal" means: from LAN and VPN only, enforced by the IP allowlist middleware in the reverse proxy.
+
+"Client certificate required" means: Traefik only finishes the TLS connection if the device shows a certificate from my own client CA. Without one, the request never reaches the service.

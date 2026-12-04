@@ -46,8 +46,7 @@
     <text x="500" y="305" text-anchor="middle">SearXNG</text>
     <text x="500" y="325" text-anchor="middle">CouchDB</text>
     <text x="500" y="345" text-anchor="middle">Paperless-ngx</text>
-    <text x="500" y="365" text-anchor="middle">Gitea</text>
-    <text x="500" y="385" text-anchor="middle">Immich</text>
+    <text x="500" y="365" text-anchor="middle">Immich</text>
 
     <!-- ADM -->
     <rect x="605" y="230" width="180" height="240" rx="8" fill="#e7f5ec" stroke="#2e7d4f" stroke-width="1.5"/>
@@ -57,9 +56,10 @@
     <text x="695" y="325" text-anchor="middle">Loki · Grafana</text>
     <text x="695" y="345" text-anchor="middle">Vaultwarden</text>
     <text x="695" y="365" text-anchor="middle">NetBird</text>
-    <line x1="625" y1="385" x2="765" y2="385" stroke="#2e7d4f" stroke-dasharray="3 3"/>
-    <text x="695" y="410" text-anchor="middle" font-weight="700">dedicated VMs</text>
-    <text x="695" y="430" text-anchor="middle">Wazuh · Checkmk</text>
+    <text x="695" y="385" text-anchor="middle">Gitea</text>
+    <line x1="625" y1="400" x2="765" y2="400" stroke="#2e7d4f" stroke-dasharray="3 3"/>
+    <text x="695" y="425" text-anchor="middle" font-weight="700">dedicated VMs</text>
+    <text x="695" y="445" text-anchor="middle">Wazuh · Checkmk</text>
 
     <!-- LAN / VPN -->
     <rect x="800" y="230" width="180" height="240" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>

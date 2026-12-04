@@ -14,6 +14,7 @@ A review of [Project 01](01-ubuntu-docker.md#weaknesses-that-led-to-project-02) 
 | Container host | Ubuntu + rootful Docker | AlmaLinux 10 + rootless Podman |
 | Mandatory access control | none | SELinux, every volume labeled |
 | Isolation between services | one user for all containers | one Linux user per service |
+| Container networks | shared Docker networks, NetBird next to the reverse proxy | one Podman network per stack, with `isolate` |
 | Host firewall | OPNsense only | plus firewalld, each port restricted to one source IP |
 | Egress | update rule toggled by hand | Squid with domain allowlist |
 | NetBird | in the DMZ | in the admin network |
@@ -27,7 +28,7 @@ Each step fixes a specific weakness. The reasoning behind each choice is in the 
 
 1. **Egress through Squid.** *Fixes: egress by switch.* Servers no longer get a temporary open door to the whole internet, but permanent access to exactly the domains they need, and nothing else.
 2. **New container host `ctsrv`.** *Fixes: rootful Docker, no mandatory access control, Wazuh false positives.* AlmaLinux with rootless Podman and SELinux. A container escape no longer means root on the VM, and Wazuh findings are usable again.
-3. **One Linux user per service.** *Fixes: all services under one user.* A compromised container now only reaches the files of its own service.
+3. **One Linux user per service.** *Fixes: all services under one user.* A compromised container now only reaches the files of its own service. Each stack also gets its own Podman network with `isolate: "true"`, so it can't talk to other Podman networks on the same host. Each service user has its own network namespace anyway, so the gain is small. I still set it everywhere for one consistent setup.
 4. **NetBird into the admin network.** *Fixes: keys in the DMZ.* The VPN control plane, with peers, keys and routes into every network, no longer sits next to the reverse proxy.
 5. **CrowdSec split in two.** *Fixes: keys in the DMZ.* The decision database and the firewall's bouncer keys moved to the admin network. Only the agent remains in the DMZ, with an accepted residual risk.
 6. **New reverse proxy host `ctdmz`.** *Fixes: rootful Docker in the DMZ.* NPMplus rootless with AppSec. Cut over by taking the old VM's IP, so every firewall rule stayed valid.
@@ -54,6 +55,7 @@ A walk through an attack on the setup, from the outside in. At each step: what s
 **3. Code execution in a container**
 - The container runs rootless. Root inside it is the unprivileged service user on the host.
 - SELinux confines the container process and its labeled volumes.
+- Its Podman network is isolated, and every service user has its own network namespace, so there is no shared container network to other services.
 - *Limit:* on `ctdmz`, Traefik, the CrowdSec agent and Alloy run under the same user. Whoever controls Traefik also controls the agent and could use its credentials to lift bans.
 
 **4. Escaping to the host**

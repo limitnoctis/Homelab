@@ -15,7 +15,7 @@ Which networks exist and which connections between them are allowed. How the rul
 | Internet | DMZ (`ctdmz`) | HTTPS to the reverse proxy |
 | Internet | Firewall | WireGuard |
 | DMZ (`ctdmz`) | SRV (`ctsrv`) | Reverse proxy to the services |
-| DMZ (`ctdmz`) | ADM (`ctadm`) | Reverse proxy to Vaultwarden, Grafana, NetBird; log shipping to Loki; agent to CrowdSec LAPI |
+| DMZ (`ctdmz`) | ADM (`ctadm`) | Reverse proxy to Vaultwarden, Grafana, NetBird, Gitea; log shipping to Loki; agent to CrowdSec LAPI |
 | DMZ (`ctdmz`) | ADM (Wazuh, Checkmk) | Reverse proxy to their web interfaces; agent traffic |
 | DMZ (`ctdmz`) | LAN (Proxmox) | Reverse proxy to the hypervisor web interface |
 | ADM (Checkmk) | all servers | Agent polling |

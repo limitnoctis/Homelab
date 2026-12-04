@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12
+- Gitea moved from `ctsrv` to `ctadm` in the admin network, old instance and its user deleted
+- `podman-restart.service` turned off for all service users, replaced by the user unit `compose-up.service` (live for `gitea`, the other users follow)
+- All container images pinned to their running version; compose repos per service and the pull deploy removed, deployment will be pushed instead
+- Immich reachable from the internet, only with a client certificate from my own CA plus the Immich login
+- Own client CA built: offline root on a LUKS-encrypted USB stick, issuing CA on my PC (Project 08)
+- Local AI: Inkling tested and dropped, Qwen is the only local model, context raised to 128K for the planned doc agent
+- Every security decision now says what an attacker needs to get past it and what still stops them afterwards
+
 ## 2026-11
 - Ansible: playbooks for new AlmaLinux VMs, automatic OS updates with staggered reboots on all VMs
 - Suricata on OPNsense for WAN and DMZ in detection mode, alerts in Wazuh; project 06 renamed to SIEM

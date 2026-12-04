@@ -28,7 +28,7 @@ reject  from lan                     -> connection-flood-list
 pass    from admin-devices           -> firewall-gui, proxmox-gui, router-gui
 pass    from admin-devices           -> all-servers        [ssh]
 pass    from admin-devices           -> reverse-proxy      [ssh, proxy-admin]
-pass    from admin-devices           -> ctsrv              [git-ssh]
+pass    from admin-devices           -> ctadm              [git-ssh]
 pass    from lan                     -> egress-proxy
 pass    from lan-servers             -> wazuh              [agent]
 pass    from lan-servers             -> checkmk            [agent-registration]
@@ -65,7 +65,7 @@ pass    from netbird-peers           -> internet           [https]
 pass    from school-peer             -> all-servers        [ssh]
 pass    from school-peer             -> reverse-proxy      [https]
 pass    from school-peer             -> proxmox-gui
-pass    from school-peer             -> ctsrv              [git-ssh]
+pass    from school-peer             -> ctadm              [git-ssh]
 block   any                                                   log
 ```
 
@@ -74,8 +74,8 @@ block   any                                                   log
 ```text
 pass    from reverse-proxy           -> firewall           [dns, ntp]
 pass    from reverse-proxy           -> egress-proxy
-pass    from reverse-proxy           -> ctsrv              [gitea, paperless, couchdb, immich, searxng]
-pass    from reverse-proxy           -> ctadm              [vaultwarden, grafana, netbird]
+pass    from reverse-proxy           -> ctsrv              [paperless, couchdb, immich, searxng]
+pass    from reverse-proxy           -> ctadm              [vaultwarden, grafana, netbird, gitea]
 pass    from reverse-proxy           -> ctadm              [loki, crowdsec-lapi]
 pass    from reverse-proxy           -> proxmox-gui, checkmk-gui, wazuh-gui
 pass    from reverse-proxy           -> wazuh              [agent]

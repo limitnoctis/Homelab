@@ -25,6 +25,8 @@ Create a new YAML file for the service in Traefik's dynamic configuration folder
 
 The router only references the shared middlewares, it doesn't define its own. Internal services get the middleware chain with the IP allowlist for LAN and VPN. Traefik picks up the new file without a restart.
 
+**Public service with client certificate:** use `public-chain` instead of `internal-chain`, and set the router's TLS option to `mtls-client`. Then test once from a device without a certificate, for example a phone on mobile data. It has to be rejected.
+
 ## 5. Test from the inside out
 
 Request the service in three places, in this order:

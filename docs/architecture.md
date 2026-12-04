@@ -31,15 +31,16 @@ All three container hosts are built the same way:
 | Host | Network | Services (one user each) |
 |---|---|---|
 | `ctdmz` | DMZ | Traefik with CrowdSec agent and AppSec, Alloy |
-| `ctsrv` | SRV | SearXNG, CouchDB, Paperless-ngx, Gitea, Immich |
-| `ctadm` | ADM | CrowdSec LAPI, Loki + Grafana, Vaultwarden, NetBird |
+| `ctsrv` | SRV | SearXNG, CouchDB, Paperless-ngx, Immich |
+| `ctadm` | ADM | CrowdSec LAPI, Loki + Grafana, Vaultwarden, NetBird, Gitea |
 
 ## Security components
 
 **Reverse proxy:** Traefik on `ctdmz`, rootless under its own user and in its own isolated Podman network.
 - Configuration as files: one YAML file per virtual host, so each service can be read, changed and versioned on its own.
 - Shared middlewares are collected in one file: the CrowdSec bouncer and the IP allowlist that acts as the ACL. A virtual host only references them.
-- Internal services are limited to LAN and VPN by the allowlist middleware.
+- Internal services are limited to LAN and VPN by the allowlist middleware (`internal-chain`).
+- Public services use `public-chain`: CrowdSec and secure headers. Immich is public, but its router also needs the TLS option `mtls-client`, so a device without a client certificate from my CA is rejected during the TLS handshake.
 - Logs are labeled independently of the proxy software, so dashboards survive a future switch.
 
 **CrowdSec:**
