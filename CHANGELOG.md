@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12
+- Ansible: new playbook `container-prep`, so preparing a container host and starting its stack are separate; bugs fixed, among them host vaults written in plain text by `copy`
+- New Project 10: NetBird moved from `ctadm` to its own VM in the DMZ; only the peer endpoints stay public, dashboard, API, login and browser SSH are internal
 - Gitea moved from `ctsrv` to `ctadm` in the admin network, old instance and its user deleted
 - `podman-restart.service` turned off for all service users, replaced by the user unit `compose-up.service` (live for `gitea`, the other users follow)
 - All container images pinned to their running version; compose repos per service and the pull deploy removed, deployment will be pushed instead

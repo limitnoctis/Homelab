@@ -59,7 +59,8 @@ The other options were Quadlet (Podman's systemd units) or plain `podman` comman
 | Container networks | shared Docker networks, NetBird next to the reverse proxy | one Podman network per stack, with `isolate` |
 | Host firewall | OPNsense only | plus firewalld, each port restricted to one source IP |
 | Egress | update rule toggled by hand | Squid with domain allowlist |
-| NetBird | in the DMZ | in the admin network |
+| Reverse proxy | NPMplus, configured in a web interface | Traefik, configured as files |
+| NetBird | in the DMZ | in the admin network (moved again in [Project 10](10-access-by-trust.md)) |
 | CrowdSec LAPI | in the DMZ | in the admin network; DMZ runs agent + AppSec only |
 | Container monitoring | Portainer | Podman monitoring in Checkmk |
 | DNS | Unbound → Pi-hole → plain DNS upstream | Unbound with blocklists → DNS over TLS to Quad9 |
@@ -75,6 +76,7 @@ Each step fixes a specific weakness. The reasoning behind each choice is in the 
 5. **CrowdSec split in two.** *Fixes: keys in the DMZ.* The decision database and the firewall's bouncer keys moved to the admin network. Only the agent remains in the DMZ, with an accepted residual risk.
 6. **New reverse proxy host `ctdmz`.** *Fixes: rootful Docker in the DMZ.* NPMplus rootless with AppSec. Cut over by taking the old VM's IP, so every firewall rule stayed valid.
 7. **Checkmk on AlmaLinux with Podman monitoring.** *Fixes: Wazuh false positives on the last Ubuntu VM, and the loss of Portainer.* Portainer doesn't work with rootless Podman, so container monitoring moved into Checkmk. Its Podman plugin queries the Podman API of every service user through that user's own socket, so Checkmk sees the containers of all services on a host while each of them keeps running rootless under its own user. Container status shows up next to the host's own checks.
+8. **Traefik replaces NPMplus.** *Fixes: an admin web interface in the DMZ, a reverse proxy built on nginx with its 2026 vulnerabilities, and run mostly by one person.* Traefik runs rootless under its own user on `ctdmz`, with the CrowdSec bouncer plugin and AppSec. Every virtual host is one YAML file, and the shared middlewares, like the IP allowlist, sit in one place. I renamed the log labels in Loki so they don't depend on the proxy, and adjusted the dashboards once. Why Traefik: [Traefik instead of NPMplus](../docs/design-decisions.md#traefik-instead-of-npmplus).
 
 One step at a time, each tested before the next. Old VMs kept running until the test passed and were deleted only afterwards.
 

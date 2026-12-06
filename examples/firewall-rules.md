@@ -75,11 +75,12 @@ block   any                                                   log
 pass    from reverse-proxy           -> firewall           [dns, ntp]
 pass    from reverse-proxy           -> egress-proxy
 pass    from reverse-proxy           -> ctsrv              [paperless, couchdb, immich, searxng]
-pass    from reverse-proxy           -> ctadm              [vaultwarden, grafana, netbird, gitea]
+pass    from reverse-proxy           -> ctadm              [vaultwarden, grafana, gitea]
 pass    from reverse-proxy           -> ctadm              [loki, crowdsec-lapi]
 pass    from reverse-proxy           -> proxmox-gui, checkmk-gui, wazuh-gui
 pass    from reverse-proxy           -> wazuh              [agent]
 pass    from reverse-proxy           -> checkmk            [agent-registration]
+pass    from netbird-vm              -> egress-proxy
 block   any                                                   log
 ```
 

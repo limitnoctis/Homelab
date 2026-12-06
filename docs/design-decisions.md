@@ -105,7 +105,7 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 ---
 
 ## NetBird into the admin network
-*Project 02*
+*Project 02. Replaced in [Project 10](../projects/10-access-by-trust.md): NetBird now runs on its own VM in the DMZ, see [below](#netbird-on-its-own-vm-in-the-dmz).*
 
 **Before:** The NetBird server ran on the same VM as the reverse proxy, in the same Docker network. It manages peers, setup keys and the routes into the internal network. A compromised reverse proxy could have created its own peer with access to every network.
 
@@ -161,16 +161,21 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 **Decision:** Traefik with the CrowdSec bouncer plugin and AppSec, rootless under its own user.
 
 - **nginx vulnerabilities:** in 2026, nginx had several serious vulnerabilities, some of them allowing remote code execution. The reverse proxy is the only host that faces the internet, so it should run on a code base with a better track record.
+- **Go instead of C:** Traefik is written in Go, a memory-safe language. Many bugs that C code like nginx can have, such as buffer overflows, mostly don't happen there.
+- **Who maintains it:** NPMplus is a fork of Nginx Proxy Manager, run mostly by one person. I only used it because the official Nginx Proxy Manager has no CrowdSec support. Traefik is maintained by a company, Traefik Labs. The CrowdSec bouncer for Traefik is a community plugin, but it is actively maintained, supports AppSec, and CrowdSec points to it in its own docs.
 - **Certificate-based zero trust access:** I plan to publish services with strong authentication instead of hiding everything behind a VPN. Traefik can require client certificates per router, which is the basis for that.
 - **Configuration as files:** one YAML file per virtual host. The middlewares, such as the CrowdSec bouncer and the IP allowlist as ACL, are collected in one place, and each virtual host only references them. An access rule is changed once and applies everywhere.
 - **No admin web interface** in the DMZ anymore.
 
-**Rejected:** Caddy. Building it with the CrowdSec module needs `xcaddy`, which downloads Go modules from many hosts. That would have meant a broad egress rule in Squid.
+**Rejected:**
+- the official Nginx Proxy Manager: no CrowdSec.
+- Caddy. Building it with the CrowdSec module needs `xcaddy`, which downloads Go modules from many hosts. That would have meant a broad egress rule in Squid.
 
 **Cost:** No web interface for quick changes, every change is a file edit. The log labels in Loki were renamed to be independent of the proxy, so the dashboards had to be adjusted once.
 
 **To get past this, an attacker needs:**
-- a bug in Traefik, or a bug in a service behind it that AppSec doesn't catch. There is no admin web interface to attack anymore.
+- a bug in Traefik, in the CrowdSec plugin, or in a service behind it that AppSec doesn't catch. There is no admin web interface to attack anymore.
+- The plugin is community code that runs inside Traefik. It is pinned to a version, so a new release doesn't land by itself.
 
 **What still stops them after that:**
 - they are the user `traefik` on `ctdmz`. That user also runs the CrowdSec agent and Alloy, which is a known limit (see [Project 02](../projects/02-migration-almalinux-podman.md#what-if-someone-gets-in)).
@@ -242,7 +247,7 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 
 **Before:** Immich was internal only. But one user needs to reach it from an iPhone, without a VPN app.
 
-**Decision:** Immich is public, but Traefik asks for a client certificate first. The router uses `public-chain` (CrowdSec and secure headers, the same as NetBird) and the TLS option `mtls-client`. The certificates come from my own [client CA](../projects/08-client-ca.md). After that, the normal Immich login. I tested it from my phone on mobile data. Devices without a certificate are rejected, my admin PC too.
+**Decision:** Immich is public, but Traefik asks for a client certificate first. The router uses `public-chain` (CrowdSec with AppSec, and secure headers) and the TLS option `mtls-client`. The certificates come from my own [client CA](../projects/08-client-ca.md). After that, the normal Immich login. I tested it from my phone on mobile data. Devices without a certificate are rejected, my admin PC too.
 
 **Rejected:** Authelia in front of Immich. A second password on top of certificate and Immich login would be redundant.
 
@@ -261,3 +266,22 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 **Open points:**
 - Right now Traefik accepts every certificate my CA has signed. I want Immich to accept only the certificates meant for it.
 - The server certificate is still the wildcard certificate. Dedicated certificates for the public hosts are planned.
+
+---
+
+## NetBird on its own VM in the DMZ
+*Project 10*
+
+**Before:** NetBird ran on `ctadm` in the admin network. I had moved it there to get its keys out of the DMZ, away from the reverse proxy. But NetBird has endpoints that anyone on the internet can talk to without logging in. So the admin network held a service that answers without authentication.
+
+**Decision:** Everything that answers without authentication lives in the DMZ. NetBird runs on a VM of its own there, not on the reverse proxy host. The peer endpoints stay public, the dashboard, the API and the login are internal only. Details in [Project 10](../projects/10-access-by-trust.md).
+
+**Trade-off:** The VPN control plane is back in the DMZ. But it's alone on its VM, and the reverse proxy host still holds no keys of value. The other choice was to keep an internet-facing service next to Vaultwarden, the LAPI and Gitea.
+
+**To get past this, an attacker needs:**
+- a bug in the NetBird server, reached only through the peer endpoints and CrowdSec's IP bans.
+- for the dashboard: access to my internal networks first.
+
+**What still stops them after that:**
+- they are the user `netbird` on a VM that runs nothing else, with firewalld only open to `ctdmz` and no direct internet.
+- the admin network is not reachable from there.

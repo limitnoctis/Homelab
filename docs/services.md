@@ -10,7 +10,7 @@
 | CrowdSec LAPI | Decision database, bans | `ctadm` / `crowdsec` | ADM | reverse proxy, OPNsense |
 | Loki + Grafana | Security dashboard | `ctadm` / `secmon` | ADM | internal |
 | Vaultwarden | Password vault | `ctadm` / `vaultwarden` | ADM | internal |
-| NetBird | Mesh VPN, management + relay | `ctadm` / `netbird` | ADM | public via proxy |
+| NetBird | Mesh VPN, management + relay | `netbird` VM / `netbird` | DMZ | peer endpoints public via proxy; dashboard, API and login internal |
 | Gitea | Git server | `ctadm` / `gitea` | ADM | internal; Git over SSH goes to the host directly |
 | Wazuh | SIEM, agents on every host | own VM | ADM | internal |
 | Checkmk | Availability, resources, Podman | own VM (AlmaLinux) | ADM | internal |

@@ -21,6 +21,7 @@ Each project shows what I built, why I made each decision, which trade-offs I ac
 | 07 | [Automation with Ansible](projects/07-automation-ansible.md) | Playbooks for new VMs and automatic OS updates with staggered reboots, secrets per host in Ansible Vault, no always-on control node, container images pinned. Next: Renovate and push-based deployment, after the docs are up to date | In progress |
 | 08 | [Private client CA](projects/08-client-ca.md) | My own CA with an offline root on an encrypted USB stick. Services can be public, but only for devices with my certificate. Immich is the first one | In progress |
 | 09 | [Local documentation agent](projects/09-local-doc-agent.md) | A hierarchy of local AI agents that reads my hosts and writes the docs: read-only access with a `sudo` whitelist, network locks enforced by the OS, read-only API wrappers for Proxmox and OPNsense, and lessons from a config error that sent data to the cloud | In progress |
+| 10 | [Splitting access by trust](projects/10-access-by-trust.md) | Everything that answers without a login moves to the DMZ: NetBird on its own VM, with only the peer endpoints public. Next: a separate reverse proxy for admin access with certificates from my own CA | In progress |
 
 **Short on time?** Read [Project 02](projects/02-migration-almalinux-podman.md). It shows how I review a running setup, weigh trade-offs and rebuild it step by step.
 

@@ -29,6 +29,9 @@
     <text x="110" y="366" text-anchor="middle" fill="#4b5563">AppSec as WAF</text>
     <text x="110" y="391" text-anchor="middle">Alloy</text>
     <text x="110" y="409" text-anchor="middle" fill="#4b5563">log shipping</text>
+    <line x1="40" y1="422" x2="180" y2="422" stroke="#c0392b" stroke-dasharray="3 3"/>
+    <text x="110" y="442" text-anchor="middle" font-weight="700">netbird</text>
+    <text x="110" y="460" text-anchor="middle" fill="#4b5563">NetBird, own VM</text>
 
     <!-- PRX -->
     <rect x="215" y="230" width="180" height="240" rx="8" fill="#fff6dc" stroke="#b7860b" stroke-width="1.5"/>
@@ -55,8 +58,7 @@
     <text x="695" y="305" text-anchor="middle">CrowdSec LAPI</text>
     <text x="695" y="325" text-anchor="middle">Loki · Grafana</text>
     <text x="695" y="345" text-anchor="middle">Vaultwarden</text>
-    <text x="695" y="365" text-anchor="middle">NetBird</text>
-    <text x="695" y="385" text-anchor="middle">Gitea</text>
+    <text x="695" y="365" text-anchor="middle">Gitea</text>
     <line x1="625" y1="400" x2="765" y2="400" stroke="#2e7d4f" stroke-dasharray="3 3"/>
     <text x="695" y="425" text-anchor="middle" font-weight="700">dedicated VMs</text>
     <text x="695" y="445" text-anchor="middle">Wazuh · Checkmk</text>
@@ -108,5 +110,5 @@
   <text x="752" y="594" font-size="12.5" fill="#4b5563">internal access via proxy</text>
 
   
-  <text x="500" y="632" text-anchor="middle" font-size="12.5" fill="#4b5563">ctdmz · ctsrv · ctadm: AlmaLinux 10 · rootless Podman · SELinux · one Linux user per service · firewalld open to the reverse proxy only</text>
+  <text x="500" y="632" text-anchor="middle" font-size="12.5" fill="#4b5563">ctdmz · netbird · ctsrv · ctadm: AlmaLinux 10 · rootless Podman · SELinux · one Linux user per service · firewalld open to the reverse proxy only</text>
 </svg>

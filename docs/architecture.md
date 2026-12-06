@@ -11,7 +11,7 @@ State as of [Project 02](../projects/02-migration-almalinux-podman.md).
 | LAN | Clients, NAS, backups | Workstation, NAS, PBS, Proxmox host |
 | ADM | Systems with rights over other systems | `ctadm`, Wazuh, Checkmk |
 | SRV | Applications without special privileges | `ctsrv` |
-| DMZ | Everything reachable directly from the internet | `ctdmz` |
+| DMZ | Everything reachable directly from the internet | `ctdmz`, `netbird` |
 | PRX | Egress proxy | Squid |
 | VPN | Remote access | WireGuard on OPNsense, NetBird |
 
@@ -19,7 +19,7 @@ Each network is its own Proxmox bridge with its own interface in OPNsense. OPNse
 
 ## Container hosts
 
-All three container hosts are built the same way:
+All container hosts are built the same way:
 
 - AlmaLinux 10, SELinux in enforcing mode
 - rootless Podman with `podman-compose`
@@ -31,8 +31,9 @@ All three container hosts are built the same way:
 | Host | Network | Services (one user each) |
 |---|---|---|
 | `ctdmz` | DMZ | Traefik with CrowdSec agent and AppSec, Alloy |
+| `netbird` | DMZ | NetBird server and dashboard, on a VM of its own |
 | `ctsrv` | SRV | SearXNG, CouchDB, Paperless-ngx, Immich |
-| `ctadm` | ADM | CrowdSec LAPI, Loki + Grafana, Vaultwarden, NetBird, Gitea |
+| `ctadm` | ADM | CrowdSec LAPI, Loki + Grafana, Vaultwarden, Gitea |
 
 ## Security components
 
