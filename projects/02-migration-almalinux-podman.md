@@ -104,6 +104,7 @@ A walk through an attack on the setup, from the outside in. At each step: what s
 - The attacker lands as an unprivileged user without sudo, owning no file of any other service.
 - No keys of value lie on `ctdmz`: no CrowdSec database, no VPN keys, no password vault.
 - The Wazuh agent on the host watches files, processes and rootkits.
+- The kernel is loaded at a random address every boot (KASLR). An attacker who comes in over the network works blind: a memory bug in the kernel only hits its target if they first find a second bug that leaks kernel addresses. One bug alone is usually not enough.
 - *Limit:* a kernel exploit that defeats both user namespaces and SELinux gives root on the VM. It's still only the DMZ.
 
 **5. Moving sideways**

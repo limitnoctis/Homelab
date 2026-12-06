@@ -10,6 +10,7 @@
 - Every security decision now says what an attacker needs to get past it and what still stops them afterwards
 - Project 03 (local AI) done for now, reopened when a better model is worth a benchmark; the doc agent moved to Project 09
 - New Project 09: local documentation agent with OpenCode, agent hierarchy, read-only access and network locks on the hosts and the desktop
+- Project 09: managed config in `/etc/opencode` the agents can't change, research in vendor docs through a chain of locks (Squid allowlist, `doc-get` wrapper, three separate agents), question round rebuilt, all agent names in English
 
 ## 2026-11
 - Ansible: playbooks for new AlmaLinux VMs, automatic OS updates with staggered reboots on all VMs
