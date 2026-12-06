@@ -8,6 +8,8 @@
 - Own client CA built: offline root on a LUKS-encrypted USB stick, issuing CA on my PC (Project 08)
 - Local AI: Inkling tested and dropped, Qwen is the only local model, context raised to 128K for the planned doc agent
 - Every security decision now says what an attacker needs to get past it and what still stops them afterwards
+- Project 03 (local AI) done for now, reopened when a better model is worth a benchmark; the doc agent moved to Project 09
+- New Project 09: local documentation agent with OpenCode, agent hierarchy, read-only access and network locks on the hosts and the desktop
 
 ## 2026-11
 - Ansible: playbooks for new AlmaLinux VMs, automatic OS updates with staggered reboots on all VMs

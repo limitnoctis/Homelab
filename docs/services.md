@@ -17,8 +17,6 @@
 | SearXNG | Metasearch | `ctsrv` / `searxng` | SRV | internal |
 | CouchDB | Obsidian sync | `ctsrv` / `couchdb` | SRV | internal |
 | Paperless-ngx | Document management | `ctsrv` / `paperless` | SRV | internal |
->>>
-
 | Immich | Photo management | `ctsrv` / `immich` | SRV | public, client certificate required |
 | PBS | Backups | own host | LAN | internal |
 

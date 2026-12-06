@@ -1,7 +1,7 @@
 # Project 03 – Local AI
 
-**Status:** In progress. The local model with its knowledge bases and the cloud pipe are running; hardening and extensions are next.
-**Period:** since October 2026
+**Status:** Done for now. The local model, its knowledge bases and the cloud pipe are running. When a better model comes out for my hardware, I'll benchmark it and open this again.
+**Period:** October to December 2026
 
 ## Goal
 
@@ -27,7 +27,7 @@ Two separate paths in Open WebUI, one for each kind of question. Nothing moves b
 - **Knowledge base "Homelab":** my Obsidian notes on networks, hosts, containers and firewall rules, synced into Open WebUI with `oikb`.
 - **Knowledge base "OSINT":** built from the OSINT Framework category tree, plus the documentation of selected tools and guides on how to read their findings and get data about myself removed. The model can guide a self-audit of my own accounts without any of it going to the cloud.
 - **Hardening:** Strata and Open WebUI each run under their own user. Strata runs as a hardened systemd service, only listens on loopback and starts with `--offline`. Open WebUI is only used on the desktop itself.
-- **Context:** 128K tokens, so the planned doc agent can read a lot in one go. KV cache in int8, and about 1.5 GB of VRAM stay free for the desktop.
+- **Context:** 128K tokens, so the [doc agent](09-local-doc-agent.md) can read a lot in one go. KV cache in int8, and about 1.5 GB of VRAM stay free for the desktop.
 - **Updates:** the service has no network, so I update Strata by hand as its user.
 
 ### Cloud pipe
@@ -83,7 +83,7 @@ I tested Inkling-2-Mini in two quantizations with the same prompt (temperature 0
 
 **Why I dropped it:** in the end Qwen was faster on my PC, and I do research with paid AIs anyway. Inkling is deleted. Qwen is now my only local model.
 
-**What I took from it:** a model that adds things nobody asked for is useless for docs. The doc agent must only describe what it really reads.
+**What I took from it:** a model that adds things nobody asked for is useless for docs. The [doc agent](09-local-doc-agent.md) must only describe what it really reads.
 
 ### Ideas I rejected for the GPU
 
@@ -98,37 +98,13 @@ Local alert triage for Wazuh and CrowdSec, local page extraction before the clou
 - **Placeholders pseudonymize, they don't anonymize.** The cloud still learns the structure of my homelab, just not the identifiers. More specific answers always mean more revealed structure.
 - **Language models have no clock.** Timestamps written by a model are made up. Real times come from the tool code.
 
-## Next steps
+## Ideas for later
+
+The main work of this project is done. The most important use of the local model grew into its own project: the [local documentation agent](09-local-doc-agent.md). These ideas stay open:
 
 - **Small fast local model:** test Strata's small model for quick local tasks such as short code snippets and syntax checks, where the pipe would be overkill.
 - **Coding assistant in VSCodium:** two connections, one to Claude Code for larger tasks and one to the local model for code that must not leave the PC.
 - **Revision round:** when Codex asks for changes, Opus gets the findings and delivers a corrected version.
 - **Inbound check:** check cloud answers locally for prompt injection before I read them.
-- **Doc agent:** see below.
 - **More local roles:** a second profile without internal access that drafts emails from templates, and selected sites such as privacy guides as additional knowledge sources.
 - **Automatic sync:** start the knowledge base sync automatically instead of by hand.
-
-### Doc agent (planned)
-
-My docs are always behind the real homelab. The goal is a local agent that reads the hosts over SSH and tells me what changed. Fast, correct live docs matter more to me than local research.
-
-How it should work:
-- **Reading:** a dedicated user on every VM, created by Ansible. It may run read commands like `cat` freely, and `sudo` only for commands on a whitelist, so no `sudo rm`. It should be able to read everything worth documenting: container homes, `dnf` and proxy config, `/etc/squid`.
-- **No asking per command.** I first wanted it to ask before every command. I changed that: the whitelist decides what it may run.
-- **No internet** for the agent. It only talks to the hosts over SSH.
-- **Two steps, two AIs:** the doc agent only writes into its own private knowledge base. A second Qwen instance takes that, removes secrets, and pulls out the decisions and thoughts into Markdown for Gitea. I push from Gitea to GitHub myself.
-- **Design decisions:** the agent should ask me about them, because the reasons are not on any host.
-- **Context:** each session only reads as much as fits into 128K, planned up front.
-
-First step: OpenCode on my desktop, connected to the local model and given the agent's SSH key.
-
-**To get past this, an attacker needs:**
-- the agent's SSH key from my desktop. That key can read almost everything, so it's one of the most valuable things on my desktop.
-- with it, they can read what the whitelist allows on every VM, secrets in config files included. They can't write, delete or start anything that's not on the whitelist.
-
-**What still stops them after that:**
-- no write access, so no way to change a host with this key.
-- SSH is only allowed from admin devices and trusted VPN peers, so the key alone is useless from somewhere else.
-- the public docs only come out of the second step, after the secrets are removed, and I check them before I push.
-
-**Open point:** the whitelist itself. Every command on it has to be checked so that it can't be used to write or start a shell.

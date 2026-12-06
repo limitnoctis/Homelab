@@ -7,6 +7,48 @@
 
 A review of [Project 01](01-ubuntu-docker.md#weaknesses-that-led-to-project-02) showed that network segmentation alone wasn't enough: rootful Docker, all services under one user, keys in the DMZ, no mandatory access control, egress by switch, and false positives in Wazuh that buried real findings.
 
+## Why AlmaLinux and Podman
+
+Before I moved anything, I compared Ubuntu with AlmaLinux, and Docker with Podman. Ubuntu was not a bad choice. It has real strong points, and my Wazuh server still runs on it.
+
+### Ubuntu vs. AlmaLinux
+
+| | Ubuntu 26.04 LTS | AlmaLinux 10 |
+|---|---|---|
+| Free security updates | until May 2031, but only for `main` and `restricted`. Canonical's security team doesn't cover `universe` without Ubuntu Pro | until May 2035, for the whole base system |
+| With a subscription | Ubuntu Pro: until May 2036, `universe` included. Free for personal use on up to 5 machines. With the paid Legacy add-on until May 2041 | not needed |
+| Access control for containers | AppArmor. Docker loads the same `docker-default` profile into every container | SELinux enforcing by default. Every container gets its own SELinux label |
+| CVE fixes | 5 years for `main`, `universe` only with Pro | follows RHEL: Critical and Important are fixed as a rule, Moderate and Low can wait or end as "will not fix". AlmaLinux has shipped some fixes before RHEL, for example for CVE-2024-1086 (kernel) and CVE-2024-6409 (OpenSSH) |
+| Compatibility | a lot of tools and guides target Ubuntu first | RHEL compatible, fewer guides and third-party packages |
+| Wazuh | many kernel CVEs reported that were not real findings | own vulnerability feed, much less noise |
+
+**What speaks for Ubuntu:** With Ubuntu Pro, the support is even longer than AlmaLinux. And compatibility is better. That's why I kept the Wazuh server on Ubuntu.
+
+**Why AlmaLinux won for the container hosts:** SELinux. In a setup like mine, containers are where an attacker gets in first, so the protection around them matters most. Under SELinux every container process runs as `container_t`, and the container engine gives each container its own pair of MCS categories. If a process breaks out, it can't write normal host files, and it can't read the data of another container. Podman does this with no extra config. AppArmor with `docker-default` is one shared, path-based profile for all containers, and Docker keeps its SELinux support off by default even on systems that have SELinux.
+
+**CVEs:** Neither system fixes every CVE right away. On RHEL, Moderate and Low issues can wait. On Ubuntu, `universe` only gets security updates with Pro. For me the points were: AlmaLinux gives me the full base system with security updates until 2035 without a subscription, and it is allowed to ship fixes before RHEL does.
+
+### Docker vs. Podman
+
+AlmaLinux was the first and the more certain decision. So I didn't compare the engines in general, but on AlmaLinux. A decision that is already fixed counts in the ones that come after it.
+
+**Rootless Docker was a real option.** In rootless mode, the Docker daemon and the containers both run without root. So root is not the difference between the two.
+
+**What decided it:**
+1. **SELinux.** The main reason for AlmaLinux was SELinux around the containers. Podman gives every container its own SELinux label by default. Docker supports SELinux, but keeps it off by default. With Docker I would have to turn on and keep up the exact protection I chose the OS for.
+2. **No daemon.** Rootless Docker still needs one daemon per user that runs all the time, with an API socket. Whoever reaches that socket controls all containers of that user. Podman starts containers directly as its own child processes. No service, no socket.
+3. **Part of the distribution.** Podman comes from the AlmaLinux repositories and gets its updates with the system. Docker would need an extra repository.
+
+Without SELinux, rootless Docker would have been almost as good. Most of the points for Podman come from the AlmaLinux decision.
+
+### podman-compose instead of Quadlet
+
+I want to work in one standard way, no matter which engine runs below. Compose files follow an open standard, the Compose Specification, and podman-compose implements it with Podman as the backend. So every service is one compose file, readable by anyone who knows Docker Compose, and I could switch engines without rewriting everything.
+
+The other options were Quadlet (Podman's systemd units) or plain `podman` commands. Both would tie my setup to Podman and give me a second way of describing services.
+
+**Cost:** podman-compose is a separate community project, so I depend on it. Quadlet would be part of Podman itself. After a reboot, `compose-up.service` starts the stacks, see [compose-up.service instead of podman-restart.service](../docs/design-decisions.md#compose-upservice-instead-of-podman-restartservice).
+
 ## Result
 
 | | Project 01 | Project 02 |

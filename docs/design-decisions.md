@@ -64,7 +64,8 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 **Decision:** AlmaLinux 10 with rootless Podman, SELinux enforcing.
 - **AlmaLinux** for SELinux and for Wazuh: on Ubuntu 26.04, Wazuh's vulnerability detection produced many false positives, mostly for kernel CVEs. AlmaLinux is binary compatible with RHEL 10 and has its own vulnerability feed in Wazuh.
 - **Podman** because it runs without a daemon and was designed rootless from the start, and because the Wazuh and Checkmk agents keep running on the host.
-- `podman-compose` instead of Quadlet, so the existing compose files keep working with few changes.
+- `podman-compose` instead of Quadlet or plain `podman` commands: compose files are an open standard, so I work the same way on every host, and my existing files kept working with few changes.
+- The full comparison with Ubuntu, and why my Wazuh server still runs on Ubuntu, is in [Project 02](../projects/02-migration-almalinux-podman.md#why-almalinux-and-podman).
 
 **Rejected:**
 - **Fedora CoreOS:** the Wazuh agent would have to be layered with `rpm-ostree`, every update needs a reboot, and vulnerability detection only sees an ostree system partially. Provisioning via Ignition only pays off with many identical hosts.
