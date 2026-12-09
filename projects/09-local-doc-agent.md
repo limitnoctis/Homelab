@@ -1,6 +1,6 @@
 # Project 09 – Local Documentation Agent
 
-**Status:** In progress. One prompt now runs documentation, research and the questionnaire for several hosts. A full new run and a comparison with the older runs and my own docs are next.
+**Status:** In progress. The first automated run works, but takes about 12 hours. I'm making it faster now, then I compare it with the first run and my own docs.
 **Period:** since December 2026
 
 ## Starting point
@@ -99,7 +99,7 @@ After every step it writes a line into `run.md` and makes a commit. It only read
 - `firewall`: the active firewall with its rules and state.
 - `open-ports`: every listening port with its service and the topic that documents it.
 
-After that, every other software that helps run or protect the host gets its own topic, also without a port: security and monitoring agents, Podman basics of the host, every stack of a service user, native services under `/etc` or `/opt`. A stack with more than 60 KB of config is split into parts.
+After that, every other software that helps run or protect the host gets its own topic, also without a port: security and monitoring agents, Podman basics of the host, every stack of a service user, native services under `/etc` or `/opt`. `host-lead` splits a big stack into parts, so no collector has to read more than fits into its context.
 
 Why fixed: so important files are always read. Before, only the names of the standard topics were set, not what goes in them, and the model decided that again in every run. Over several test runs it didn't always find the sudoers whitelist. In one run `sudo` was completely missing, in the run before it was in four files. `sudo` is not a service, so it doesn't show up in the overview.
 
@@ -157,55 +157,95 @@ The researcher always answers in a fixed block: result, finding, question for me
 
 The edition table matters: without it, the researcher can't know if I run a community edition or my own infrastructure.
 
-**First results:** under 5 minutes per entry for research and writing, without me watching. The sources were given cleanly, and the decisions came with correct context, for example for cloud-init `ssh_pwauth` and `lock_passwd`, and for systemd-resolved with netplan.
+**First impression:** the sources were given cleanly, and the decisions came with correct context, for example for cloud-init `ssh_pwauth` and `lock_passwd`, and for systemd-resolved with netplan.
 
-## What the test runs showed
+## How I test it
 
-- **Time:** the first run on `ctadm` took about 2.5 hours for 12 topics, about 10 minutes per topic. By hand it's about 1 hour, but with my full attention the whole time.
-- **Clean run on `wazuh` and `checkmk`:** 34 open questions, 9 for `wazuh` and 25 for `checkmk`. Automatic updates, the Wazuh agent and its config were found on both hosts.
-- **The KV cache:** Strata has only one cache slot. OpenCode's hidden helper agents for titles and summaries kept pushing my prompt out of it, so the whole prompt was read again on every step. With both helpers turned off, the cache is reused.
-- **APIs beat `grep`:** asking the Proxmox API is much faster and uses much less context than searching config files. The Proxmox docs were done at about 15 % context.
-- **Typical mistakes of a small model,** and what I did about them:
-  - pipes outside the quotes ran on my desktop instead of the host,
-  - a `*` after `sudo` was expanded by `docai` before `sudo` ran,
-  - upstream scripts and container storage were read again as "open" topics,
-  - questions turned into research tasks.
+### Why `wazuh` and `checkmk`
 
-  The fix: rules in `AGENTS.md` and in the agent prompts, and at most one extra look per topic.
-- **File name matters:** OpenCode only loads a file named exactly `AGENTS.md`. My `Agents.md` was never loaded. Both are merged now.
-- **Clean tests:** before a test run, I remove the old host docs, decision records and overviews from the test branch. A run that reads the old docs can't be judged fairly.
-- **First run with research, `wazuh` and `checkmk`:**
+Wazuh and Checkmk are my security and health monitoring. They are the most security-critical hosts I have, and their configs are big. That makes them the best test hosts, because I want to check two things with the finished docs:
+- the quality of the docs,
+- the quality of my own config. A cloud AI reviews the finished docs of these two hosts, with the secrets removed, and looks for mistakes I made in the config.
 
-  | Phase | `wazuh` | `checkmk` |
-  |---|---|---|
-  | Documentation | 3 h 05, 10 topics | 2 h 47, 10 topics |
-  | Research | 3 h 25, 20 entries | 1 h 45, 13 entries |
+For these two hosts I'm fine with a cloud AI seeing everything that's in the docs. It's about security monitoring, so a second look that finds weak spots is worth more than keeping the config to myself. The agents themselves still never reach the cloud.
 
-  16 of 33 entries were resolved by the vendor docs. Before, without research, the question round resolved 3 of 34. 10 were real decisions, 1 host fact, 5 without result, 1 dropped.
+### Three runs to compare
+
+**1. Manual prompts.** My first docs, and the baseline.
+- I started with big prompts at 64K context. When a session got too long, OpenCode compacted it, and that cost quality: on `checkmk` the Podman modules were missing afterwards.
+- So I raised the context to 128K and sized every prompt before starting it. I let Claude estimate how much config fits into 128K and group the topics of a host into parts that fit. Then I gave the local model one prompt per part, with that part's topics pasted in.
+- There is no time for this run. I did other things in between and couldn't check every 10 minutes, which is why it took so long.
+- Estimating the size, splitting every host into parts and starting every prompt by hand is a bad workflow. That's why I'm putting so much work into the automation.
+- I still have to pull out the parts for `wazuh` and `checkmk` and everything that belongs to them.
+
+**2. First automated run.** The agent hierarchy above, 128K context, one prompt for both hosts, up to the questionnaire. It ran overnight without me watching:
+
+| Phase | Host | Time | Scope |
+|---|---|---|---|
+| 1 Documentation | `wazuh` | 3 h 05 | 10 topics |
+| 1 Documentation | `checkmk` | 2 h 47 | 10 topics |
+| 2 Research | `wazuh` | 3 h 25 | 20 entries: 8 resolved, 7 decisions, 1 host fact, 3 without result, 1 dropped |
+| 2 Research | `checkmk` | 1 h 45 | 13 entries: 8 resolved, 3 decisions, 2 without result |
+| 3 Questionnaire | both | not measured | |
+
+Phases 1 and 2 together took 11 h 02, the whole run about 12 hours. The research resolved 16 of 33 entries from the vendor docs. In the old question round without research, only 3 of 34 were resolved. The run works, but 12 hours is too long.
+
+**3. Faster automated run.** The same setup, tuned for time, see [Making the automated run faster](#making-the-automated-run-faster). I hope to get it not only faster, but also better than the manual run.
+
+The same criteria for all three: completeness (the standard topics as a checklist, plus every service and stack), correctness (samples of wrong statements), questions to me (how many, how many real decisions) and time (per phase, and my own working time).
+
+The comparison looks at each setup as a whole. Between run 2 and run 3 more than one thing changed: the Strata settings below, the rules, no control vector anymore and a newer OpenCode version. So it doesn't show which change brought how much.
+
+Before every run I remove the old host docs, decision records and overviews from the test branch. A run that reads the old docs can't be judged fairly.
+
+### Making the automated run faster
+
+Every step here was to get the 12 hours down.
+
+**1. Agents waking each other threw out the cache.** Strata has one slot. Every time a lead woke up, it pushed the running sub-agent out of the KV cache, and both had to be read in again. Strata can park conversations in RAM, the conversation cache. But with the experts of the model locked in RAM, only 1.8 GB were free, too little to turn it on.
+
+**2. Smaller context to free RAM: rejected.** I tried 96K. With the smaller context, the collectors started to overflow their own context. I had also left 128K in `opencode.json`. So OpenCode didn't compact in time, Strata rejected the request, and OpenCode had to compact in an emergency. Compacting is what I want to avoid: at 64K, it once cost the Podman modules on `checkmk`.
+
+**3. Keep 128K, but don't lock the experts in RAM.** If the experts come from a file, the kernel can take the RAM back when it needs it. That frees enough RAM for the conversation cache. My first try, `--mmap-experts`, crashed, see [the known issue](#known-issue-strata-crashes-with---mmap-experts-fixed). Now it's `STRATA_ARENA_MMAP=1`.
+
+**4. My own rules woke the agents too.** Even with the cache, the leads kept waking each other, because of rules I had written myself. See [Lessons learned](#lessons-learned-writing-rules-for-a-small-model).
 
 ### Running it on my desktop
 
-Strata has only one slot. Every time a lead woke up, it pushed the running sub-agent out of the KV cache, and both had to be read in again. Strata can park conversations in RAM, but that was off: with the experts of the model loaded fixed in RAM, only 1.8 GB were free.
-
-What I changed in the Strata profile:
-- **Experts with mmap.** They are in the page cache now, not fixed in RAM. When I need the RAM, the kernel takes it back and Strata reads from the SSD again. Slower, but the answers stay the same. In the test about 50 tokens per second when I don't use the PC, about 30 in the evening when I do. Free RAM went from 1.8 GB to 48.8 GB.
+The Strata profile now:
+- **Experts mapped from a file.** With `STRATA_ARENA_MMAP=1`, the first start writes the experts into one file, `experts.bin` (47 GB), in the model folder. From then on the file is mapped read-only and not locked in RAM. Free RAM with the model loaded went from 1.8 GB to about 53 GB.
 - **Conversation cache of 4 GB.** Parked conversations, so a lead and its sub-agent don't have to be read in again after a switch. 2 GB weren't enough for three conversations at once. 4 GB is a limit, only what is parked uses RAM.
 - **Context stays at 128K.** And the limit in `opencode.json` has to be the same as in Strata.
+- **No control vector anymore.** The profile had one for fewer refusals in the chat. It changes the math in every layer, its effect on correctness is unknown, and the doc agents don't need it. Run 2 still had it.
 - I rejected options that skip experts, because they change the answers.
 
-**Stability:** Strata notices when the engine hangs, stops it and starts it again on the next request. OpenCode then repeats the request. These hangs happened before mmap too. With mmap there was one crash on top. It's caught the same way. mmap stays: a crash costs a few minutes and no quality. Without mmap there is no conversation cache, and every host takes hours longer. If crashes come more often than about once an hour, I decide again.
+### Known issue: Strata crashes with `--mmap-experts` (fixed)
+
+![Strata crash with mmap-experts](../docs/strata-mmap-crash.svg)
+
+**Symptom:** after I switched to `--mmap-experts` to free RAM, the engine crashed with segfaults. Strata restarts it on the next request and OpenCode repeats the request, so at first it only cost a few minutes. But it got worse in the evening, when Discord and the browser used RAM. Three crashes in ten minutes, Strata stopped restarting the engine, and the run failed.
+
+**Cause:** `--mmap-experts` reads the experts from the GGUF files directly. There the parts of one expert are spread over the file, so the engine first copies them together into a stage buffer. At the end of the engine start, that buffer is set to 0 bytes, without checking if it's still needed. When an expert later has to come from the file, the whole expert is copied into a buffer of 0 bytes. That's a heap overflow. What happens then is random: often nothing, sometimes a crash during the copy, sometimes a crash later somewhere else, for example in the GPU driver. The bug is described in [PolyStrata issue #431](https://github.com/simplexai-labs/PolyStrata/issues/431), found on Windows. My core dumps on Linux show the same functions.
+
+**Fix:** `STRATA_ARENA_MMAP=1` instead of `--mmap-experts`. Same goal for me, RAM the kernel can take back, but different code: the experts come from `experts.bin`, already in the engine's own format, so there is no copy step and no stage buffer. Don't go back: once `experts.bin` exists, `--mmap-experts` doesn't start anymore ([Strata issue #4044](https://github.com/Niko1221/Strata/issues/4044)).
+
+**How I found it:** Strata's message pointed at a slow or failing disk. A long SMART self-test and reading both model files completely showed the SSD is fine. The core dumps (`coredumpctl info`) showed that every crash was in the same part of Strata, the one that reads experts from files. With that I found the issue.
+
+**What I learned:**
+- Core dumps are the proof. A general hint in an error message is not.
+- Search the developers' issues and forks before I decide on a cause. My own first guesses (the SSD, mmap in general) were wrong.
+- Two options with the same goal can run through different code. The bug was only in one of them.
+- "Runs for hours" doesn't mean "correct". A heap overflow can stay quiet for a long time.
 
 ## Lessons learned: writing rules for a small model
 
-**A rule for a special case was read as a general rule.** The first version of the 60 KB split rule said that every part only gets its own files and doesn't read the files of another part. The model used that for every topic. `host-lead` only handed out single files with long lists of exclusions. On `wazuh`, 55 to 80 % fewer paths were documented, and whole areas were missing. I saw it because the missing files weren't even listed as "present, not documented". The collector never saw them, so the mistake was in handing out the topics.
+**A rule for a special case was read as a general rule.** The first version of the rule for splitting big stacks said that every part only gets its own files and doesn't read the files of another part. The model used that for every topic. `host-lead` only handed out single files with long lists of exclusions. On `wazuh`, 55 to 80 % fewer paths were documented, and whole areas were missing. I saw it because the missing files weren't even listed as "present, not documented". The collector never saw them, so the mistake was in handing out the topics.
 
 So: never write a rule for a special case in a way that can be read as general. And measure every prompt change against the last run. My measure: the number of different paths per topic file and the section headings, old run against new run.
 
 **My own rules made a wake-up loop.** In OpenCode, sub-agents always run in the background. The call comes back at once, and the lead gets a message when the child goes idle and after every further round of work. That can't be turned off. So a lead waiting for its child is normal. But my `project-lead` answered every such message with "keep working until your final report". A message to a running child starts a new round there, which ends with a new message. On top of that, all leads had the rule "never answer with text only, always call a tool". So a waiting lead was forced to do something: it started two collectors at once, asked the running collector for status, or did work for later topics. Every round took 1 to 7 minutes.
 
 The fix was to take rules away, not to add more. `project-lead` now only answers "OK" to a message without a final report. The leads now have "never write your final report while steps are open" instead of "never only text". And `host-lead` starts at most one agent per answer. With the bigger conversation cache, every "OK" costs about 10 seconds. The risk that's left: if a lead really stops in the middle of a host, the run stands still. I see that in `run.md`, and resuming starts there next time.
-
-**96K context rejected.** I tried 96K to free RAM for the conversation cache, back when the experts were fixed in RAM. With mmap, RAM isn't the problem anymore. And one collector got to about 97,000 tokens even with the 60 KB split. I had also left 128K in `opencode.json`. So OpenCode didn't compact in time, Strata rejected the request, and OpenCode had to compact in an emergency. Compacting is what I want to avoid: at 64K, it once cost the Podman modules on `checkmk`.
 
 ## Lessons learned: the app is not the security boundary
 
@@ -240,9 +280,10 @@ What I did:
 - **The question text can leave.** The entry the `researcher` gets can contain details from my setup. Inside the allowed prefixes, the URL path could still carry some of it to a vendor's logs. Query strings are blocked and the length is capped, but the path is not fully closed.
 - **Slice network lock:** tested on `ctadm` and `ctsrv`. On `wazuh` and `checkmk` the drop-in is there, but the test is missing. `ctdmz` and the proxy (LXC) are still open.
 - **New settings not tested in phase 2 and 3 yet:** the conversation cache, the smaller `doc-get` cap, the writer that only reads sections. After the run: count crashes and compactions, check the biggest prompt per collector.
-- **Report the Strata crash with mmap** upstream.
+- **Report the `--mmap-experts` bug to Strata** with my Linux traces and a link to PolyStrata #431.
 - **Resuming inside a host,** if I need it.
 - **Central decision record for the `docai` sandbox,** with the rejected alternatives: sshdo, authprogs, a Python gate, MCP over SSH and sudoers exceptions.
-- **Comparison:** a new full run against the first 128K run, then the better one against my own docs. The same criteria for all three: completeness (the standard topics as a checklist, plus every service and stack), correctness (samples of wrong statements), questions to me (how many, how many real decisions) and time (per phase, and my own working time). It compares the old setup as a whole with the new one. It doesn't separate context length from rules.
+- **Run 3 and the comparison,** see [Three runs to compare](#three-runs-to-compare). Before that, pull the `wazuh` and `checkmk` parts out of my own docs.
+- **Cloud review** of the finished `wazuh` and `checkmk` docs, for doc quality and config mistakes.
 - **OPNsense** gets documented in parts: interfaces and aliases, rules, NAT, services.
 - **Secret removal before Gitea:** a second Qwen step that removes secrets and pulls out the decisions is still planned. Nothing goes to GitHub without gitleaks and my own review.

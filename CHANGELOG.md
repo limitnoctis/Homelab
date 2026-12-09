@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12
+- Project 09: test plan explained: why `wazuh` and `checkmk`, three runs to compare, and how the 12-hour automated run is being made faster
+- Project 09: Strata crashes with `--mmap-experts` explained and fixed (heap overflow in the stage buffer, now `STRATA_ARENA_MMAP=1`), control vector removed
 - Project 09: one prompt runs documentation, research and a questionnaire, and can resume a stopped run; fixed standard topics per host, so important files like the sudoers whitelist are always read; questionnaire instead of a question round in the chat; Strata with mmap experts and a conversation cache; lessons about writing rules for a small model
 - Ansible: new playbook `container-prep`, so preparing a container host and starting its stack are separate; bugs fixed, among them host vaults written in plain text by `copy`
 - New Project 10: NetBird moved from `ctadm` to its own VM in the DMZ; only the peer endpoints stay public, dashboard, API, login and browser SSH are internal
