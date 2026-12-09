@@ -5,7 +5,7 @@
 
 ## Starting point
 
-My docs are always behind the real homelab. Writing them by hand takes time, and I forget things. A cloud AI could help, but it would have to read my configs, and those contain IPs, firewall rules and secrets. So it has to be a local model.
+My docs are always behind the real homelab. Writing them by hand takes time, and I forget things. A cloud AI could help, but it would have to read my configs, and those contain IPs, firewall rules and secrets. So it has to be a local model. A cloud AI only gets to see finished docs, and only for two test hosts, see [How I test it](#how-i-test-it).
 
 The model comes from [Project 03](03-local-ai-strata.md): Qwen on my desktop GPU, offline, with 128K context.
 
@@ -14,7 +14,7 @@ The model comes from [Project 03](03-local-ai-strata.md): Qwen on my desktop GPU
 - One prompt, and the agents document a host on their own, for hours, without me watching. First one host, later the whole homelab.
 - The agents only read. They must not change anything on a host.
 - Every statement has a source. What an agent doesn't know, it marks as unknown. It must not invent anything.
-- Facts get looked up in the vendor docs, not asked from me. Only real decisions come to me, because the reasons are not on any host.
+- Facts get looked up in the vendor docs, not asked of me. Only real decisions come to me, because the reasons are not on any host.
 
 ## Setup
 
@@ -35,7 +35,7 @@ The fix: on Linux, OpenCode also reads `/etc/opencode/`. That is the managed con
 - The agent prompts are not in the repository anymore. I change them as `nox` with `sudoedit`.
 - The old user config of `docai` is moved away as a backup.
 
-Hard policies in the managed config. They are yes or no, without asking, and they win over agent rules and saved approvals:
+Hard policies in the managed config. They are hard yes-or-no rules, with no prompt to ask me, and they win over agent rules and saved approvals:
 - only one provider: `strata`. Every other provider and integration is denied.
 - no web search, no MCP servers, no plugins, no skills, no new integrations, no `webfetch`, no access outside the repository.
 - no writing to `*opencode.json*`, `*.opencode/*` or `*AGENTS.md`.
@@ -91,7 +91,7 @@ After every step it writes a line into `run.md` and makes a commit. It only read
 | `collector` | documents exactly one topic in its own file. Writes down version and edition with the source. Looks facts up on the host instead of asking. Files over 150 lines only with `grep` or `head` |
 | `overview` | once per host. Reads only the host file and the overviews, and replaces that host's lines in the overviews for network, services, egress and environment |
 
-**Fixed standard topics.** Every host gets six topics with a fixed content. They are the minimum, not the limit:
+**Fixed standard topics.** Every host gets six topics with fixed content. They are the minimum, not the limit:
 - `system-base`: OS version, hostname, time zone and time sync, sysctl, package sources with proxy and automatic updates, cloud-init, timers and cron.
 - `system-services`: enabled services without their own topic and their overrides, rsyslog, logrotate.
 - `system-security`: SSH server and client, PAM, `/etc/security` and `login.defs`, sudo, SELinux or AppArmor, auditd, `hosts.allow`/`hosts.deny`, and the doc access `docai` itself.
@@ -99,7 +99,7 @@ After every step it writes a line into `run.md` and makes a commit. It only read
 - `firewall`: the active firewall with its rules and state.
 - `open-ports`: every listening port with its service and the topic that documents it.
 
-After that, every other software that helps run or protect the host gets its own topic, also without a port: security and monitoring agents, Podman basics of the host, every stack of a service user, native services under `/etc` or `/opt`. `host-lead` splits a big stack into parts, so no collector has to read more than fits into its context.
+After that, every other piece of software that helps run or protect the host gets its own topic, also without a port: security and monitoring agents, Podman basics of the host, every stack of a service user, native services under `/etc` or `/opt`. `host-lead` splits a big stack into parts, so no collector has to read more than fits into its context.
 
 Why fixed: so important files are always read. Before, only the names of the standard topics were set, not what goes in them, and the model decided that again in every run. Over several test runs it didn't always find the sudoers whitelist. In one run `sudo` was completely missing, in the run before it was in four files. `sudo` is not a service, so it doesn't show up in the overview.
 
@@ -107,7 +107,7 @@ Design questions are only collected during the run, in `open-questions.md`. Find
 
 **Research:** see [Research in vendor docs](#research-in-vendor-docs).
 
-**Questionnaire instead of a question round in the chat.** Before, an agent asked me every question in the chat, one by one, and sometimes did its own research. That was 10 to 15 minutes per question, and I had to stay the whole time. Now:
+**Questionnaire instead of a question round in the chat.** Before, an agent asked me every question in the chat, one by one, and sometimes did its own research. That was 10 to 15 minutes per question, and I had to stay the whole time, see also [Research in vendor docs](#research-in-vendor-docs). Now:
 - phase 3 writes every question that is left into `questionnaire.md`, with a heading, the question and an empty answer.
 - I fill it in when I have time, in my editor.
 - `question-lead` with "work in the answers" hands every answered question to a fresh `answer-writer`, one at a time.
@@ -117,7 +117,7 @@ Questions about the doc setup itself (`docai`, its network lock, its key, the wr
 
 ## Research in vendor docs
 
-**Why:** the local model made wrong technical statements more than once, for example about Wazuh `crypto_method`, active response and the Traefik `ping`. And fact questions cost 10 to 15 minutes each in the question round. So facts like default values, paths or what a setting does get looked up in the vendor docs. Only real decisions come to me, with the context from the docs.
+**Why:** the local model made wrong technical statements more than once, for example about Wazuh `crypto_method`, active response and the Traefik `ping`. And fact questions made the question round slow. So facts like default values, paths or what a setting does get looked up in the vendor docs. Only real decisions come to me, with the context from the docs.
 
 **Rejected:**
 - the web search in OpenCode. It only works with cloud providers, and the search queries would carry config details to third parties.
@@ -128,7 +128,7 @@ Questions about the doc setup itself (`docai`, its network lock, its key, the wr
 
 Every step of the research is limited on its own, so one broken lock doesn't open everything.
 
-**1. Squid: only vendor domains.** My desktop has its own domain allowlist in Squid, only for docs sites. With HTTPS, Squid only sees host and port (CONNECT), not the path. Filtering paths would need SSL bump, so breaking TLS with my own CA. I decided against that. The wrapper limits the paths instead. Two allowed domains are broad: `raw.githubusercontent.com` (for the Paperless docs) and `ubuntu.com` (for the Ubuntu Server docs). For these, only the path prefix in the wrapper keeps the agent on the right pages.
+**1. Squid: only vendor domains.** My desktop has its own domain allowlist in Squid, only for docs sites. With HTTPS, Squid only sees host and port (CONNECT), not the path. Filtering paths would need SSL bump, which means breaking TLS with my own CA. I decided against that. The wrapper limits the paths instead. Two allowed domains are broad: `raw.githubusercontent.com` (for the Paperless docs) and `ubuntu.com` (for the Ubuntu Server docs). For these, only the path prefix in the wrapper keeps the agent on the right pages.
 
 **2. The wrapper `doc-get`.** The only way to the docs:
 - only URLs that start with a prefix from a root-owned list. `doc-get --list` shows the prefixes.
@@ -136,7 +136,7 @@ Every step of the research is limited on its own, so one broken lock doesn't ope
 - goes through Squid, with a fixed browser user agent because some docs sites block `curl`, and asks for Markdown first.
 - turns HTML into text and keeps the links as `[URL]`, resolved against the address after redirects. The first line is always `Source: <real URL>`.
 - an optional search term only returns the matching lines with some context, because pipes are blocked for the agents.
-- output is capped at 30,000 characters (first 100,000). Long pages are only fetched with a search term.
+- output is capped at 30,000 characters (it was 100,000 at first). Long pages are only fetched with a search term.
 
 The list has 32 prefixes, all vendor docs: Wazuh, Checkmk, Elastic, OpenSearch, Traefik, CrowdSec, NetBird, Podman, Gitea, Paperless, SearXNG, CouchDB, Grafana, Squid, Proxmox, OPNsense, Zenarmor, Unbound, Red Hat, Ubuntu Server, man pages, systemd, nftables, firewalld, OpenSSH, sudo, cloud-init, netplan, ClamAV and YARA. I removed two after testing: the Paperless website blocks automated requests even with a browser user agent, and Squid can't reach the AlmaLinux site. The Red Hat docs cover the same.
 
@@ -165,16 +165,16 @@ The edition table matters: without it, the researcher can't know if I run a comm
 
 Wazuh and Checkmk are my security and health monitoring. They are the most security-critical hosts I have, and their configs are big. That makes them the best test hosts, because I want to check two things with the finished docs:
 - the quality of the docs,
-- the quality of my own config. A cloud AI reviews the finished docs of these two hosts, with the secrets removed, and looks for mistakes I made in the config.
+- the quality of my own config. A cloud AI reviews the finished docs of these two hosts, after the planned secret-removal step (see [Open points](#open-points)), and looks for mistakes I made in the config.
 
 For these two hosts I'm fine with a cloud AI seeing everything that's in the docs. It's about security monitoring, so a second look that finds weak spots is worth more than keeping the config to myself. The agents themselves still never reach the cloud.
 
 ### Three runs to compare
 
 **1. Manual prompts.** My first docs, and the baseline.
-- I started with big prompts at 64K context. When a session got too long, OpenCode compacted it, and that cost quality: on `checkmk` the Podman modules were missing afterwards.
+- I started with big prompts at 64K context. When a session got too long, OpenCode compacted it, and that cost quality: on `checkmk` the Podman modules were missing afterwards. That's why I avoid compacting everywhere in this project.
 - So I raised the context to 128K and sized every prompt before starting it. I let Claude estimate how much config fits into 128K and group the topics of a host into parts that fit. Then I gave the local model one prompt per part, with that part's topics pasted in.
-- There is no time for this run. I did other things in between and couldn't check every 10 minutes, which is why it took so long.
+- I have no time measurement for this run. I did other things in between and couldn't check every 10 minutes, which is why it took so long.
 - Estimating the size, splitting every host into parts and starting every prompt by hand is a bad workflow. That's why I'm putting so much work into the automation.
 - I still have to pull out the parts for `wazuh` and `checkmk` and everything that belongs to them.
 
@@ -188,11 +188,11 @@ For these two hosts I'm fine with a cloud AI seeing everything that's in the doc
 | 2 Research | `checkmk` | 1 h 45 | 13 entries: 8 resolved, 3 decisions, 2 without result |
 | 3 Questionnaire | both | not measured | |
 
-Phases 1 and 2 together took 11 h 02, the whole run about 12 hours. The research resolved 16 of 33 entries from the vendor docs. In the old question round without research, only 3 of 34 were resolved. The run works, but 12 hours is too long.
+Phases 1 and 2 together took 11 h 02, the whole run about 12 hours. The research resolved 16 of 33 entries from the vendor docs. In an earlier run without research, the question round resolved only 3 of 34. Most of that jump didn't come from the research itself: before, the collectors wrote everything as a question to me, and the researcher passed those questions on instead of seeing that most of them were fact questions. Once I defined what a real question for me is, it answered them. The run works, but 12 hours is too long.
 
 **3. Faster automated run.** The same setup, tuned for time, see [Making the automated run faster](#making-the-automated-run-faster). I hope to get it not only faster, but also better than the manual run.
 
-The same criteria for all three: completeness (the standard topics as a checklist, plus every service and stack), correctness (samples of wrong statements), questions to me (how many, how many real decisions) and time (per phase, and my own working time).
+The same criteria for all three: completeness (the standard topics as a checklist, plus every service and stack), correctness (samples of wrong statements), questions to me (how many, how many real decisions) and time (per phase, and my own working time, where it was measured).
 
 The comparison looks at each setup as a whole. Between run 2 and run 3 more than one thing changed: the Strata settings below, the rules, no control vector anymore and a newer OpenCode version. So it doesn't show which change brought how much.
 
@@ -200,11 +200,11 @@ Before every run I remove the old host docs, decision records and overviews from
 
 ### Making the automated run faster
 
-Every step here was to get the 12 hours down.
+Every step here aimed to get the 12 hours down.
 
 **1. Agents waking each other threw out the cache.** Strata has one slot. Every time a lead woke up, it pushed the running sub-agent out of the KV cache, and both had to be read in again. Strata can park conversations in RAM, the conversation cache. But with the experts of the model locked in RAM, only 1.8 GB were free, too little to turn it on.
 
-**2. Smaller context to free RAM: rejected.** I tried 96K. With the smaller context, the collectors started to overflow their own context. I had also left 128K in `opencode.json`. So OpenCode didn't compact in time, Strata rejected the request, and OpenCode had to compact in an emergency. Compacting is what I want to avoid: at 64K, it once cost the Podman modules on `checkmk`.
+**2. Smaller context to free RAM: rejected.** I tried 96K. With the smaller context, the collectors started to overflow their own context. I had also left 128K in `opencode.json`. So OpenCode didn't compact in time, Strata rejected the request, and OpenCode had to compact in an emergency. And compacting is what I want to avoid, see [the manual run](#three-runs-to-compare).
 
 **3. Keep 128K, but don't lock the experts in RAM.** If the experts come from a file, the kernel can take the RAM back when it needs it. That frees enough RAM for the conversation cache. My first try, `--mmap-experts`, crashed, see [the known issue](#known-issue-strata-crashes-with---mmap-experts-fixed). Now it's `STRATA_ARENA_MMAP=1`.
 
@@ -233,7 +233,7 @@ The Strata profile now:
 
 **What I learned:**
 - Core dumps are the proof. A general hint in an error message is not.
-- Search the developers' issues and forks before I decide on a cause. My own first guesses (the SSD, mmap in general) were wrong.
+- Search the developers' issues and forks before deciding on a cause. My own first guesses (the SSD, mmap in general) were wrong.
 - Two options with the same goal can run through different code. The bug was only in one of them.
 - "Runs for hours" doesn't mean "correct". A heap overflow can stay quiet for a long time.
 
