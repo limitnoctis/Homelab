@@ -1,6 +1,6 @@
 # Runbook: Set up a new AlmaLinux container host
 
-Goal: An AlmaLinux 10 VM that gets packages and images exclusively through the egress proxy and provides rootless Podman.
+Goal: an AlmaLinux 10 VM that receives packages and images exclusively through the egress proxy and provides rootless Podman.
 
 ## Prerequisites
 
@@ -14,13 +14,13 @@ Add a `proxy=` line with the egress proxy's address to `/etc/dnf/dnf.conf`.
 
 ## 2. Replace mirror lists with fixed sources
 
-AlmaLinux and EPEL use mirror lists by default, which point to changing servers that are not on the allowlist.
+By default, AlmaLinux and EPEL use mirror lists that point to changing servers, which aren't on the allowlist.
 
 In every file under `/etc/yum.repos.d/` that starts with `almalinux`:
 - comment out the `mirrorlist=` line
 - uncomment the `baseurl=` line below it
 
-The debug and source repositories are disabled anyway and can stay as they are.
+The debug and source repositories are disabled by default and can be left unchanged.
 
 ## 3. Add EPEL
 
@@ -38,7 +38,7 @@ In `/etc/yum.repos.d/epel.repo`, section `[epel]`:
 sudo dnf install -y podman podman-compose systemd-container
 ```
 
-`podman-compose` comes from EPEL. `dnf` aborts the whole transaction if a single package can't be found, so EPEL has to be set up first. `systemd-container` provides `machinectl`, which is needed to work as a service user.
+`podman-compose` comes from EPEL. `dnf` aborts the entire transaction if a single package can't be found, so EPEL must be configured first. `systemd-container` provides `machinectl`, which is required to work as a service user.
 
 SELinux stays in enforcing mode.
 

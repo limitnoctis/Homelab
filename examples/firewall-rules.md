@@ -1,8 +1,8 @@
 # Firewall Rules
 
-All OPNsense rules per interface, as pseudocode. Rules are evaluated top to bottom, the first match wins.
+All OPNsense rules per interface, as pseudocode. Rules are evaluated from top to bottom; the first match wins.
 
-Ports are replaced by service names, addresses by role names. Rules for individual personal apps (messengers, push notifications) are left out. The principles behind the rules are in the [firewall policy](../docs/firewall-policy.md).
+Ports are replaced by service names and addresses by role names. Rules for individual personal apps (messengers, push notifications) are omitted. The principles behind the rules are described in the [firewall policy](../docs/firewall-policy.md).
 
 ## WAN
 

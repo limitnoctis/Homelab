@@ -21,9 +21,9 @@
     <text x="135" y="108" text-anchor="middle" fill="#4b5563">starts the run</text>
 
     <rect x="40" y="140" width="190" height="96" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-    <text x="135" y="162" text-anchor="middle" font-weight="700">Strata · Qwen</text>
+    <text x="135" y="162" text-anchor="middle" font-weight="700">Strata · Qwen4 Compact</text>
     <text x="135" y="181" text-anchor="middle">127.0.0.1, offline, 128K</text>
-    <text x="135" y="200" text-anchor="middle" fill="#4b5563">one model, one cache slot,</text>
+    <text x="135" y="200" text-anchor="middle" fill="#4b5563">through strata-effort-proxy,</text>
     <text x="135" y="218" text-anchor="middle" fill="#4b5563">one agent at a time</text>
 
     <rect x="40" y="255" width="190" height="92" rx="8" fill="#2f3640"/>
@@ -52,65 +52,52 @@
     <text x="135" y="771" text-anchor="middle" font-weight="700">Nox</text>
     <text x="135" y="788" text-anchor="middle" fill="#4b5563">fills in the questionnaire</text>
 
-    <!-- documentation run -->
-    <text x="395" y="62" text-anchor="middle" font-weight="700" fill="#4b5563">documentation run · unattended</text>
-    <rect x="300" y="70" width="190" height="46" rx="8" fill="#e8eefc" stroke="#2f3640" stroke-width="1.5"/>
-    <text x="395" y="91" text-anchor="middle" font-weight="700">project-lead</text>
-    <text x="395" y="108" text-anchor="middle" fill="#4b5563">3 phases, can resume a run</text>
-
-    <rect x="300" y="150" width="190" height="46" rx="8" fill="#e8eefc" stroke="#2f3640" stroke-width="1.5"/>
-    <text x="395" y="171" text-anchor="middle" font-weight="700">host-lead</text>
-    <text x="395" y="188" text-anchor="middle" fill="#4b5563">all services, commit per topic</text>
-
-    <rect x="300" y="230" width="190" height="46" rx="8" fill="#e8eefc" stroke="#2f3640" stroke-width="1.5"/>
-    <text x="395" y="251" text-anchor="middle" font-weight="700">collector</text>
-    <text x="395" y="268" text-anchor="middle" fill="#4b5563">exactly one topic</text>
-
-    <rect x="300" y="310" width="190" height="46" rx="8" fill="#e8eefc" stroke="#2f3640" stroke-width="1.5"/>
-    <text x="395" y="331" text-anchor="middle" font-weight="700">overview</text>
-    <text x="395" y="348" text-anchor="middle" fill="#4b5563">once per host</text>
-
-    <!-- research run -->
-    <line x1="260" y1="385" x2="545" y2="385" stroke="#6b7280" stroke-dasharray="5 4"/>
-    <text x="395" y="405" text-anchor="middle" font-weight="700" fill="#c26a00">research run · unattended</text>
-    <rect x="300" y="415" width="190" height="46" rx="8" fill="#fff3e0" stroke="#c26a00" stroke-width="1.5"/>
-    <text x="395" y="436" text-anchor="middle" font-weight="700">research-lead</text>
-    <text x="395" y="453" text-anchor="middle" fill="#4b5563">one per host, reads the list</text>
+    <!-- agents (details in doc-agent-process.svg) -->
+    <text x="395" y="62" text-anchor="middle" font-weight="700" fill="#4b5563">doc agents · unattended</text>
+    <rect x="300" y="70" width="190" height="390" rx="8" fill="#e8eefc" stroke="#2f3640" stroke-width="1.5"/>
+    <text x="395" y="93" text-anchor="middle" font-weight="700">agents + wrappers</text>
+    <text x="395" y="111" text-anchor="middle" fill="#4b5563">one prompt, 3 phases</text>
+    <text x="315" y="145" fill="#2f3640">agents (the model):</text>
+    <text x="315" y="165" fill="#4b5563">· project-lead</text>
+    <text x="315" y="183" fill="#4b5563">· host-lead, collector</text>
+    <text x="315" y="201" fill="#4b5563">· sys-overview</text>
+    <text x="315" y="219" fill="#4b5563">· research-lead</text>
+    <text x="315" y="237" fill="#4b5563">· ask-host, ask-system</text>
+    <text x="315" y="275" fill="#2f3640">wrappers in code:</text>
+    <text x="315" y="295" fill="#4b5563">· inventory, topic-build</text>
+    <text x="315" y="313" fill="#4b5563">· man-get (SSH, read only)</text>
+    <text x="315" y="331" fill="#4b5563">· research-plan</text>
+    <text x="315" y="369" fill="#2f3640">supervision:</text>
+    <text x="315" y="389" fill="#4b5563">· docai-watchdog</text>
+    <text x="315" y="407" fill="#4b5563">· strata-effort-proxy</text>
+    <text x="395" y="443" text-anchor="middle" font-size="11" fill="#4b5563">process: doc-agent-process.svg</text>
 
     <rect x="300" y="492" width="190" height="62" rx="8" fill="#fff3e0" stroke="#c26a00" stroke-width="1.5"/>
-    <text x="395" y="512" text-anchor="middle" font-weight="700">researcher</text>
-    <text x="395" y="530" text-anchor="middle" fill="#4b5563">only doc-get + host table</text>
-    <text x="395" y="546" text-anchor="middle" fill="#4b5563">one entry as text</text>
+    <text x="395" y="512" text-anchor="middle" font-weight="700">research</text>
+    <text x="395" y="530" text-anchor="middle" fill="#4b5563">reads topic files, doc-get</text>
+    <text x="395" y="546" text-anchor="middle" fill="#4b5563">one file group at a time</text>
 
-    <rect x="300" y="584" width="190" height="62" rx="8" fill="#fff3e0" stroke="#c26a00" stroke-width="1.5"/>
-    <text x="395" y="604" text-anchor="middle" font-weight="700">research-writer</text>
-    <text x="395" y="622" text-anchor="middle" fill="#4b5563">no network, report = data</text>
-    <text x="395" y="638" text-anchor="middle" fill="#4b5563">instructions → "suspicious"</text>
+    <rect x="300" y="584" width="190" height="62" rx="8" fill="#eef1f5" stroke="#2f3640" stroke-width="1.5"/>
+    <text x="395" y="604" text-anchor="middle" font-weight="700">research-save (code)</text>
+    <text x="395" y="622" text-anchor="middle" fill="#4b5563">checks the table, writes it in</text>
+    <text x="395" y="638" text-anchor="middle" fill="#4b5563">no model writes web content</text>
 
-    <!-- questionnaire -->
-    <line x1="260" y1="660" x2="545" y2="660" stroke="#6b7280" stroke-dasharray="5 4"/>
-    <text x="395" y="680" text-anchor="middle" font-weight="700" fill="#4b5563">questionnaire · no chat</text>
     <rect x="300" y="690" width="190" height="46" rx="8" fill="#e8eefc" stroke="#2f3640" stroke-width="1.5"/>
-    <text x="395" y="711" text-anchor="middle" font-weight="700">question-lead</text>
-    <text x="395" y="728" text-anchor="middle" fill="#4b5563">writes it or hands out answers</text>
+    <text x="395" y="711" text-anchor="middle" font-weight="700">questionnaire</text>
+    <text x="395" y="728" text-anchor="middle" fill="#4b5563">one file for me to answer</text>
 
-    <rect x="300" y="750" width="190" height="46" rx="8" fill="#e8eefc" stroke="#2f3640" stroke-width="1.5"/>
-    <text x="395" y="771" text-anchor="middle" font-weight="700">answer-writer</text>
-    <text x="395" y="788" text-anchor="middle" fill="#4b5563">one answer, fresh context</text>
+    <rect x="300" y="750" width="190" height="46" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="395" y="771" text-anchor="middle" font-weight="700" fill="#4b5563">answers back in</text>
+    <text x="395" y="788" text-anchor="middle" fill="#6b7280">planned</text>
   </g>
 
   <!-- control flow -->
   <line x1="230" y1="93" x2="296" y2="93" stroke="#2f3640" stroke-width="1.6" marker-end="url(#aDark)"/>
   <text x="263" y="86" text-anchor="middle" font-size="11" fill="#2f3640">1 prompt</text>
-  <line x1="395" y1="116" x2="395" y2="146" stroke="#2f3640" stroke-width="1.6" marker-end="url(#aDark)"/>
-  <line x1="395" y1="196" x2="395" y2="226" stroke="#2f3640" stroke-width="1.6" marker-end="url(#aDark)"/>
-  <text x="402" y="135" font-size="11" fill="#2f3640">starts</text>
-  <text x="402" y="215" font-size="11" fill="#2f3640">starts</text>
-  <line x1="395" y1="461" x2="395" y2="488" stroke="#c26a00" stroke-width="1.6" marker-end="url(#aOrange)"/>
-  <text x="402" y="480" font-size="11" fill="#c26a00">one entry</text>
+  <line x1="395" y1="460" x2="395" y2="488" stroke="#c26a00" stroke-width="1.6" marker-end="url(#aOrange)"/>
+  <text x="402" y="480" font-size="11" fill="#c26a00">one group</text>
   <line x1="395" y1="554" x2="395" y2="580" stroke="#c26a00" stroke-width="1.6" marker-end="url(#aOrange)"/>
-  <text x="402" y="572" font-size="11" fill="#c26a00">fixed report block</text>
-  <line x1="395" y1="736" x2="395" y2="746" stroke="#2f3640" stroke-width="1.6" marker-end="url(#aDark)"/>
+  <text x="402" y="572" font-size="11" fill="#c26a00">fixed table</text>
   <line x1="135" y1="750" x2="135" y2="719" stroke="#2f3640" stroke-width="1.6" marker-end="url(#aDark)"/>
 
   <!-- model calls -->
@@ -123,7 +110,7 @@
   <line x1="234" y1="438" x2="296" y2="438" stroke="#2f3640" stroke-width="1.6" marker-end="url(#aDark)"/>
   <line x1="300" y1="615" x2="234" y2="615" stroke="#2f3640" stroke-width="1.6" marker-end="url(#aDark)"/>
   <line x1="234" y1="705" x2="296" y2="713" stroke="#2f3640" stroke-width="1.6" marker-end="url(#aDark)"/>
-  <path d="M300,762 L234,712" fill="none" stroke="#2f3640" stroke-width="1.6" marker-end="url(#aDark)"/>
+  <path d="M300,762 L234,712" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#aGrey)"/>
 
   <!-- nftables -->
   <rect x="40" y="830" width="560" height="54" rx="6" fill="#2f3640"/>
@@ -187,7 +174,7 @@
   <!-- research chain -->
   <path d="M490,523 L605,523 L605,579 L686,579" fill="none" stroke="#c26a00" stroke-width="1.8" marker-end="url(#aOrange)"/>
   <text x="553" y="516" text-anchor="middle" font-size="11" font-weight="700" fill="#c26a00">doc-get</text>
-  <text x="548" y="545" text-anchor="middle" font-size="10" fill="#c26a00">32 URL prefixes</text>
+  <text x="548" y="545" text-anchor="middle" font-size="10" fill="#c26a00">known links only</text>
   <text x="548" y="558" text-anchor="middle" font-size="10" fill="#c26a00">https, no ?=&amp;#</text>
   <text x="548" y="571" text-anchor="middle" font-size="10" fill="#c26a00">max. 200 chars</text>
 

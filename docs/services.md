@@ -20,6 +20,6 @@
 | Immich | Photo management | `ctsrv` / `immich` | SRV | public, client certificate required |
 | PBS | Backups | own host | LAN | internal |
 
-"Internal" means: from LAN and VPN only, enforced by the IP allowlist middleware in the reverse proxy.
+"Internal" means reachable from LAN and VPN only, enforced by the IP allowlist middleware in the reverse proxy.
 
-"Client certificate required" means: Traefik only finishes the TLS connection if the device shows a certificate from my own client CA. Without one, the request never reaches the service.
+"Client certificate required" means that Traefik completes the TLS handshake only if the client presents a certificate issued by my own client CA. Without one, the request never reaches the service.

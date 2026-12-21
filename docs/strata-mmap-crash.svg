@@ -23,7 +23,7 @@
 
   <rect x="40" y="330" width="230" height="46" rx="8" fill="#eef1f5" stroke="#2f3640" stroke-width="1.5"/>
   <text x="155" y="351" text-anchor="middle" font-weight="700">no: read it from the file</text>
-  <text x="155" y="368" text-anchor="middle" fill="#4b5563">more often in the evening</text>
+  <text x="155" y="368" text-anchor="middle" fill="#4b5563">more frequent in the evening</text>
 
   <line x1="155" y1="136" x2="155" y2="166" stroke="#2f3640" stroke-width="1.6" marker-end="url(#aDark)"/>
   <line x1="155" y1="216" x2="155" y2="246" stroke="#2f3640" stroke-width="1.6" marker-end="url(#aDark)"/>
@@ -35,14 +35,14 @@
   <text x="330" y="100" font-weight="700" fill="#c0392b">Before: --mmap-experts, GGUF files in place</text>
   <rect x="330" y="112" width="290" height="62" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
   <text x="475" y="135" text-anchor="middle" font-weight="700">parts of the expert are spread</text>
-  <text x="475" y="153" text-anchor="middle" fill="#4b5563">over the GGUF file, so they are copied</text>
+  <text x="475" y="153" text-anchor="middle" fill="#4b5563">across the GGUF file, so they are copied</text>
   <text x="475" y="168" text-anchor="middle" fill="#4b5563">together into a stage buffer first</text>
   <path d="M270,345 L300,345 L300,143 L326,143" fill="none" stroke="#c0392b" stroke-width="1.6" marker-end="url(#aRed)"/>
 
   <rect x="660" y="112" width="300" height="62" rx="8" fill="#ffffff" stroke="#2f3640" stroke-width="1.5"/>
   <text x="810" y="135" text-anchor="middle" font-weight="700">but: stage buffer size = 0</text>
-  <text x="810" y="153" text-anchor="middle" fill="#4b5563">set at the end of the engine start,</text>
-  <text x="810" y="168" text-anchor="middle" fill="#4b5563">without checking if it's still needed</text>
+  <text x="810" y="153" text-anchor="middle" fill="#4b5563">set at the end of engine startup,</text>
+  <text x="810" y="168" text-anchor="middle" fill="#4b5563">without checking whether it is still needed</text>
 
   <rect x="660" y="204" width="300" height="62" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
   <text x="810" y="227" text-anchor="middle" font-weight="700">whole expert copied into</text>
@@ -60,18 +60,18 @@
 
   <text x="330" y="214" font-weight="700" fill="#2f3640" font-size="12">When it crashes:</text>
   <text x="330" y="232" fill="#4b5563" font-size="12">Strata restarts the engine on the next</text>
-  <text x="330" y="248" fill="#4b5563" font-size="12">request, OpenCode repeats it. Three crashes</text>
-  <text x="330" y="264" fill="#4b5563" font-size="12">in 10 minutes: Strata stops restarting,</text>
+  <text x="330" y="248" fill="#4b5563" font-size="12">request, and OpenCode resubmits it. Three crashes</text>
+  <text x="330" y="264" fill="#4b5563" font-size="12">within 10 minutes: Strata stops restarting,</text>
   <text x="330" y="280" fill="#4b5563" font-size="12">and the run fails.</text>
 
   <!-- fix -->
   <text x="40" y="430" font-weight="700" fill="#2e7d4f">Now: STRATA_ARENA_MMAP=1</text>
   <rect x="40" y="442" width="920" height="96" rx="8" fill="#e8f5ec" stroke="#2e7d4f" stroke-width="1.5"/>
-  <text x="60" y="468" font-weight="700">The experts come from experts.bin, already in the engine's own format. No copy step, no stage buffer.</text>
-  <text x="60" y="490" fill="#4b5563">The first start writes experts.bin (47 GB) into the model folder. From the second start on it's mapped read-only,</text>
-  <text x="60" y="508" fill="#4b5563">not locked in RAM. So the RAM stays free for my desktop, which was the reason for --mmap-experts in the first place.</text>
-  <text x="60" y="528" fill="#4b5563">--mmap-experts is gone. Don't go back: once experts.bin exists, --mmap-experts doesn't start anymore.</text>
+  <text x="60" y="468" font-weight="700">The experts are loaded from experts.bin, already in the engine's native format: no copy step, no stage buffer.</text>
+  <text x="60" y="490" fill="#4b5563">The first start writes experts.bin (47 GB) to the model directory. From the second start, it is mapped read-only</text>
+  <text x="60" y="508" fill="#4b5563">and not locked in RAM, keeping memory available for the desktop, which was the original goal of --mmap-experts.</text>
+  <text x="60" y="528" fill="#4b5563">--mmap-experts has been removed. Do not revert: once experts.bin exists, --mmap-experts no longer starts.</text>
 
-  <text x="40" y="580" fill="#4b5563" font-size="12">The bug is described in PolyStrata issue #431 (found on Windows). My core dumps on Linux show the same functions.</text>
-  <text x="40" y="598" fill="#4b5563" font-size="12">The problem with --mmap-experts after experts.bin exists is Strata issue #4044.</text>
+  <text x="40" y="580" fill="#4b5563" font-size="12">The bug is described in PolyStrata issue #431 (reported on Windows). My core dumps on Linux show the same functions.</text>
+  <text x="40" y="598" fill="#4b5563" font-size="12">The failure of --mmap-experts once experts.bin exists is tracked as Strata issue #4044.</text>
 </svg>
