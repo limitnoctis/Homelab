@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" width="1000" height="520" role="img" aria-label="How the local AI and the automatic documentation belong together" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>How the local AI and the automatic documentation belong together</title>
+<defs><marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f3640"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d4f"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b7791f"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fc4"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker><marker id="l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs>
+<rect width="1000" height="520" fill="#ffffff"/>
+<rect x="20" y="20" width="680" height="480" rx="12" fill="#f7f9fb" stroke="#c8ced6" stroke-width="1.5"/>
+<text x="36" y="45" text-anchor="start" font-size="15" fill="#2f3640" font-weight="700">Project 03 · Local AI</text>
+<text x="36" y="63" text-anchor="start" font-size="12" fill="#4b5563">how I work with a model on my own GPU</text>
+<rect x="230" y="90" width="260" height="70" rx="10" fill="#e8eefc" stroke="#2f3640" stroke-width="1.5"/>
+<text x="360.0" y="121.5" text-anchor="middle" font-size="15" fill="#2f3640" font-weight="700">Local model</text>
+<text x="360.0" y="139.5" text-anchor="middle" font-size="12" fill="#4b5563">Qwen on Strata, offline</text>
+<rect x="50" y="220" width="270" height="96" rx="10" fill="#ffffff" stroke="#2f3640" stroke-width="1.5"/>
+<text x="185.0" y="247.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Chat</text>
+<text x="185.0" y="265.5" text-anchor="middle" font-size="12" fill="#4b5563">Open WebUI: questions about</text>
+<text x="185.0" y="282.5" text-anchor="middle" font-size="12" fill="#4b5563">my homelab, answered from</text>
+<text x="185.0" y="299.5" text-anchor="middle" font-size="12" fill="#4b5563">the knowledge base</text>
+<rect x="400" y="220" width="270" height="96" rx="10" fill="#ffffff" stroke="#2f3640" stroke-width="1.5"/>
+<text x="535.0" y="247.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Agents</text>
+<text x="535.0" y="265.5" text-anchor="middle" font-size="12" fill="#4b5563">OpenCode: long tasks without</text>
+<text x="535.0" y="282.5" text-anchor="middle" font-size="12" fill="#4b5563">supervision, checked by</text>
+<text x="535.0" y="299.5" text-anchor="middle" font-size="12" fill="#4b5563">programs</text>
+<path d="M300,160 L300,190 L185,190 L185,216" fill="none" stroke="#2f3640" stroke-width="1.8" marker-end="url(#d)"/>
+<path d="M420,160 L420,190 L535,190 L535,216" fill="none" stroke="#2f3640" stroke-width="1.8" marker-end="url(#d)"/>
+<rect x="50" y="390" width="270" height="76" rx="10" fill="#eaf6ef" stroke="#2e7d4f" stroke-width="1.5"/>
+<text x="185.0" y="416.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Knowledge base</text>
+<text x="185.0" y="434.0" text-anchor="middle" font-size="12" fill="#4b5563">notes today,</text>
+<text x="185.0" y="451.0" text-anchor="middle" font-size="12" fill="#4b5563">generated documentation planned</text>
+<path d="M185,390 L185,320" fill="none" stroke="#2e7d4f" stroke-width="1.8" marker-end="url(#g)"/>
+<rect x="400" y="390" width="270" height="76" rx="10" fill="#e6f0fb" stroke="#2f6fc4" stroke-width="1.5"/>
+<text x="535.0" y="416.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Cloud model</text>
+<text x="535.0" y="434.0" text-anchor="middle" font-size="12" fill="#4b5563">public information only,</text>
+<text x="535.0" y="451.0" text-anchor="middle" font-size="12" fill="#4b5563">code decides what it sees</text>
+<path d="M535,316 L535,386" fill="none" stroke="#2f6fc4" stroke-width="1.8" marker-end="url(#b)" marker-start="url(#b)"/>
+<rect x="740" y="20" width="240" height="480" rx="12" fill="#eaf6ef" stroke="#2e7d4f" stroke-width="1.5"/>
+<text x="756" y="45" text-anchor="start" font-size="15" fill="#2e7d4f" font-weight="700">Project 09</text>
+<text x="756" y="63" text-anchor="start" font-size="12" fill="#4b5563">automatic documentation</text>
+<rect x="760" y="220" width="200" height="96" rx="10" fill="#ffffff" stroke="#2f3640" stroke-width="1.5"/>
+<text x="860.0" y="256.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Documents my hosts</text>
+<text x="860.0" y="274.0" text-anchor="middle" font-size="12" fill="#4b5563">the first task</text>
+<text x="860.0" y="291.0" text-anchor="middle" font-size="12" fill="#4b5563">for the agents</text>
+<path d="M670,268 L756,268" fill="none" stroke="#2f3640" stroke-width="1.8" marker-end="url(#d)"/>
+<rect x="760" y="90" width="200" height="70" rx="10" fill="#ffffff" stroke="#2f3640" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="860.0" y="121.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">This repository</text>
+<text x="860.0" y="139.5" text-anchor="middle" font-size="12" fill="#4b5563">updated from it, planned</text>
+<path d="M860,220 L860,164" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#l)"/>
+<rect x="760" y="390" width="200" height="76" rx="10" fill="#ffffff" stroke="#2f3640" stroke-width="1.5"/>
+<text x="860.0" y="424.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Private documentation</text>
+<text x="860.0" y="442.5" text-anchor="middle" font-size="12" fill="#4b5563">of every host</text>
+<path d="M860,316 L860,386" fill="none" stroke="#2f3640" stroke-width="1.8" marker-end="url(#d)"/>
+<path d="M860,466 L860,486 L185,486 L185,470" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#l)"/>
+</svg>

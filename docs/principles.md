@@ -36,4 +36,6 @@ Servers reach the internet only through a proxy with a domain allowlist, and onl
 
 ## Working method
 
-I use AI assistants for research and to discuss technical alternatives. Decisions, implementation and troubleshooting are my own: I verify suggestions against the official documentation, test every step individually and reject anything that conflicts with these principles.
+I work and learn with AI assistants: for research, to discuss technical alternatives, and to write code and configuration. I'm not a programmer, so AI writes my scripts, wrappers and configuration changes. I decide how they work: I set the requirements, ask for general rules that prevent a whole category of errors instead of a fix for every single one, verify suggestions against the official documentation, test every step individually and reject anything that conflicts with these principles.
+
+This documentation is made the same way. I regularly let the AI record the latest state of my work in a document, and these pages are generated from that. I review them before they are published. In [Project 09](../projects/09-local-doc-agent.md), I'm building a process that takes the information directly from my servers instead.

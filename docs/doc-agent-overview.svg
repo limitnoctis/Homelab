@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" width="1000" height="500" role="img" aria-label="Documentation agent: one prompt, three phases, a private repository and a questionnaire" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Documentation agent: one prompt, three phases, a private repository and a questionnaire</title>
+<defs><marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f3640"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d4f"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b7791f"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fc4"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker><marker id="l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs>
+<rect width="1000" height="500" fill="#ffffff"/>
+<rect x="20" y="95" width="120" height="70" rx="10" fill="#eef1f5" stroke="#2f3640" stroke-width="1.5"/>
+<text x="80.0" y="118.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">One prompt</text>
+<text x="80.0" y="136.0" text-anchor="middle" font-size="12" fill="#4b5563">"document</text>
+<text x="80.0" y="153.0" text-anchor="middle" font-size="12" fill="#4b5563">these hosts"</text>
+<rect x="180" y="70" width="220" height="120" rx="10" fill="#e8eefc" stroke="#2f3640" stroke-width="1.5"/>
+<text x="290.0" y="109.5" text-anchor="middle" font-size="16" fill="#2f3640" font-weight="700">1 · Document</text>
+<text x="290.0" y="127.5" text-anchor="middle" font-size="12" fill="#4b5563">The local model reads one host</text>
+<text x="290.0" y="144.5" text-anchor="middle" font-size="12" fill="#4b5563">at a time and records every</text>
+<text x="290.0" y="161.5" text-anchor="middle" font-size="12" fill="#4b5563">value with file and line</text>
+<rect x="440" y="70" width="220" height="120" rx="10" fill="#e8eefc" stroke="#2f3640" stroke-width="1.5"/>
+<text x="550.0" y="109.5" text-anchor="middle" font-size="16" fill="#2f3640" font-weight="700">2 · Research</text>
+<text x="550.0" y="127.5" text-anchor="middle" font-size="12" fill="#4b5563">What does each changed</text>
+<text x="550.0" y="144.5" text-anchor="middle" font-size="12" fill="#4b5563">setting do, and which value</text>
+<text x="550.0" y="161.5" text-anchor="middle" font-size="12" fill="#4b5563">is recommended?</text>
+<rect x="700" y="70" width="220" height="120" rx="10" fill="#e8eefc" stroke="#2f3640" stroke-width="1.5"/>
+<text x="810.0" y="109.5" text-anchor="middle" font-size="16" fill="#2f3640" font-weight="700">3 · Ask</text>
+<text x="810.0" y="127.5" text-anchor="middle" font-size="12" fill="#4b5563">The local model compares this</text>
+<text x="810.0" y="144.5" text-anchor="middle" font-size="12" fill="#4b5563">with the real values and asks</text>
+<text x="810.0" y="161.5" text-anchor="middle" font-size="12" fill="#4b5563">only about real decisions</text>
+<path d="M140,130 L176,130" fill="none" stroke="#2f3640" stroke-width="1.8" marker-end="url(#d)"/>
+<path d="M400,130 L436,130" fill="none" stroke="#2f3640" stroke-width="1.8" marker-end="url(#d)"/>
+<path d="M660,130 L696,130" fill="none" stroke="#2f3640" stroke-width="1.8" marker-end="url(#d)"/>
+<rect x="180" y="255" width="220" height="70" rx="10" fill="#eaf6ef" stroke="#2e7d4f" stroke-width="1.5"/>
+<text x="290.0" y="286.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">My hosts</text>
+<text x="290.0" y="304.5" text-anchor="middle" font-size="12" fill="#4b5563">SSH, read-only commands</text>
+<path d="M290,255 L290,194" fill="none" stroke="#2e7d4f" stroke-width="1.8" marker-end="url(#g)"/>
+<rect x="440" y="255" width="220" height="70" rx="10" fill="#fdf0dc" stroke="#b7791f" stroke-width="1.5"/>
+<text x="550.0" y="286.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Vendor documentation</text>
+<text x="550.0" y="304.5" text-anchor="middle" font-size="12" fill="#4b5563">allowlist through Squid</text>
+<path d="M550,255 L550,194" fill="none" stroke="#b7791f" stroke-width="1.8" marker-end="url(#o)"/>
+<rect x="700" y="255" width="220" height="70" rx="10" fill="#eaf6ef" stroke="#2e7d4f" stroke-width="1.5"/>
+<text x="810.0" y="286.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Wazuh</text>
+<text x="810.0" y="304.5" text-anchor="middle" font-size="12" fill="#4b5563">failed CIS hardening checks</text>
+<path d="M810,255 L810,194" fill="none" stroke="#2e7d4f" stroke-width="1.8" marker-end="url(#g)"/>
+<text x="290" y="48" text-anchor="middle" font-size="12" fill="#2e7d4f" font-weight="700">runs locally</text>
+<text x="550" y="48" text-anchor="middle" font-size="12" fill="#2f6fc4" font-weight="700">cloud first, local as the fallback</text>
+<text x="810" y="48" text-anchor="middle" font-size="12" fill="#2e7d4f" font-weight="700">runs locally</text>
+<rect x="180" y="385" width="480" height="80" rx="10" fill="#ffffff" stroke="#2f3640" stroke-width="1.5"/>
+<text x="420.0" y="413.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Private Git repository</text>
+<text x="420.0" y="431.0" text-anchor="middle" font-size="12" fill="#4b5563">one file per topic and host, with sources · overviews of the network and services</text>
+<text x="420.0" y="448.0" text-anchor="middle" font-size="12" fill="#4b5563">a commit after every step, so an interrupted run can continue</text>
+<rect x="700" y="385" width="220" height="80" rx="10" fill="#ffffff" stroke="#2f3640" stroke-width="1.5"/>
+<text x="810.0" y="413.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Questionnaire</text>
+<text x="810.0" y="431.0" text-anchor="middle" font-size="12" fill="#4b5563">one file for me to answer</text>
+<text x="810.0" y="448.0" text-anchor="middle" font-size="12" fill="#4b5563">when I have time</text>
+<path d="M420,130 L420,381" fill="none" stroke="#2f3640" stroke-width="1.8" marker-end="url(#d)"/>
+<path d="M680,130 L680,360 L560,360 L560,381" fill="none" stroke="#2f3640" stroke-width="1.8" marker-end="url(#d)"/>
+<path d="M920,130 L950,130 L950,425 L924,425" fill="none" stroke="#2f3640" stroke-width="1.8" marker-end="url(#d)"/>
+</svg>

@@ -23,7 +23,7 @@ In short, the admin network hosted a service that anyone on the internet could t
 
 ### Setup
 
-A new VM, `netbird`, in the DMZ: AlmaLinux 10, rootless Podman and a dedicated service user `netbird`. It was built entirely with Ansible: `new-alma-host` → `alma-prep` → `container-prep` (new) → `container-setup`. The stack starts through `compose-up.service`, as on every other host.
+A new VM, `netbird`, in the DMZ: AlmaLinux 10, rootless Podman and a dedicated service user. It was built entirely with Ansible: `new-alma-host` → `alma-prep` → `container-prep` (new) → `container-setup`. The stack starts through `compose-up.service`, as on every other host.
 
 ### Migration instead of a fresh install
 
@@ -32,7 +32,7 @@ Without the data directory, all accounts, peers, policies and setup keys would h
 - **Copied:** the compose file, `config.yaml`, `dashboard.env` and the named volume containing the NetBird databases.
 - **Volume transfer** with `podman volume export` and `podman volume import`. Both run in the service user's namespace, so file ownership ends up in the correct subuid range on the new VM.
 - **Not copied:** the entire home directory. The Podman storage under `~/.local/share/containers` belongs to the subuid range on `ctadm`, and its permissions would have been broken on the new VM.
-- **Transfer path:** from `ctadm` via my desktop to the new VM, using Ansible ad-hoc commands (`fetch` and `copy`). The files arrive directly with owner `netbird` and mode `0600`.
+- **Transfer path:** from `ctadm` via my desktop to the new VM, using Ansible ad-hoc commands (`fetch` and `copy`). The files arrive directly with the service user as owner and mode `0600`.
 - **Rollback:** the old instance was only stopped, not removed, so I could revert if anything failed.
 
 ### Network
@@ -71,7 +71,7 @@ Server, relay and STUN run on the new VM, and the peers connect through the rela
 
 - **from the internet:** a vulnerability in the NetBird server, reachable only through the peer endpoints. Every request passes CrowdSec's IP bans first. The dashboard and its login are no longer reachable from the internet.
 - **to reach the dashboard:** an address in my internal networks, meaning access to the LAN or a valid NetBird device. Behind that are CrowdSec with AppSec and the NetBird login.
-- **after a NetBird exploit:** they are the user `netbird` on a VM that runs nothing else, with rootless containers, SELinux, and firewalld admitting only `ctdmz`.
+- **after a NetBird exploit:** they are an unprivileged service user on a VM that runs nothing else, with rootless containers, SELinux, and firewalld admitting only `ctdmz`.
 
 ### What still stops them after that
 
@@ -87,7 +87,7 @@ Server, relay and STUN run on the new VM, and the peers connect through the rela
 
 ## Open points
 
-- **Clean up `ctadm`:** remove the containers, images and volume of the old NetBird instance, disable linger, and delete the user `netbird` with its home directory. Remove the old firewalld rules and the old Squid rule for NetBird on `ctadm`.
+- **Clean up `ctadm`:** remove the containers, images and volume of the old NetBird instance, disable linger, and delete the old service user with its home directory. Remove the old firewalld rules and the old Squid rule for NetBird on `ctadm`.
 - **Delete the migration archives** on the NetBird VM, since they contain secrets.
 - **Proxmox backup** of the new VM.
 - **NetBird update.** The version is pinned; an update is still pending.

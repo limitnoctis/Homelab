@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1018 330" width="1018" height="330" role="img" aria-label="From the hosts to this repository: five steps, the first one works" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>From the hosts to this repository: five steps, the first one works</title>
+<defs><marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f3640"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d4f"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b7791f"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fc4"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker><marker id="l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs>
+<rect width="1018" height="330" fill="#ffffff"/>
+<rect x="20" y="70" width="170" height="96" rx="10" fill="#e8eefc" stroke="#2f3640" stroke-width="1.5"/>
+<text x="105.0" y="97.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">1 · Document</text>
+<text x="105.0" y="115.5" text-anchor="middle" font-size="12" fill="#4b5563">agents read the hosts</text>
+<text x="105.0" y="132.5" text-anchor="middle" font-size="12" fill="#4b5563">and ask me about</text>
+<text x="105.0" y="149.5" text-anchor="middle" font-size="12" fill="#4b5563">decisions</text>
+<rect x="222" y="70" width="170" height="96" rx="10" fill="#ffffff" stroke="#2f3640" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="307.0" y="97.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">2 · Complete</text>
+<text x="307.0" y="115.5" text-anchor="middle" font-size="12" fill="#4b5563">my answers become</text>
+<text x="307.0" y="132.5" text-anchor="middle" font-size="12" fill="#4b5563">part of the</text>
+<text x="307.0" y="149.5" text-anchor="middle" font-size="12" fill="#4b5563">documentation</text>
+<rect x="424" y="70" width="170" height="96" rx="10" fill="#ffffff" stroke="#2f3640" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="509.0" y="97.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">3 · Rewrite</text>
+<text x="509.0" y="115.5" text-anchor="middle" font-size="12" fill="#4b5563">secrets removed,</text>
+<text x="509.0" y="132.5" text-anchor="middle" font-size="12" fill="#4b5563">turned into</text>
+<text x="509.0" y="149.5" text-anchor="middle" font-size="12" fill="#4b5563">readable pages</text>
+<rect x="626" y="70" width="170" height="96" rx="10" fill="#ffffff" stroke="#2f3640" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="711.0" y="106.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">4 · Review</text>
+<text x="711.0" y="124.0" text-anchor="middle" font-size="12" fill="#4b5563">I check every change</text>
+<text x="711.0" y="141.0" text-anchor="middle" font-size="12" fill="#4b5563">in Gitea</text>
+<rect x="828" y="70" width="170" height="96" rx="10" fill="#ffffff" stroke="#2f3640" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="913.0" y="106.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">5 · Publish</text>
+<text x="913.0" y="124.0" text-anchor="middle" font-size="12" fill="#4b5563">this repository</text>
+<text x="913.0" y="141.0" text-anchor="middle" font-size="12" fill="#4b5563">on GitHub</text>
+<path d="M190,118 L218,118" fill="none" stroke="#2f3640" stroke-width="1.8" marker-end="url(#d)"/>
+<path d="M392,118 L420,118" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#l)"/>
+<path d="M594,118 L622,118" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#l)"/>
+<path d="M796,118 L824,118" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#l)"/>
+<text x="105" y="50" text-anchor="middle" font-size="12" fill="#2e7d4f" font-weight="700">works for two hosts</text>
+<text x="610" y="50" text-anchor="middle" font-size="12" fill="#6b7280" font-weight="700">planned</text>
+<rect x="222" y="230" width="372" height="70" rx="10" fill="#eaf6ef" stroke="#2e7d4f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="408.0" y="261.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Knowledge base for my local AI</text>
+<text x="408.0" y="279.5" text-anchor="middle" font-size="12" fill="#4b5563">Project 03 answers questions about the homelab from it</text>
+<path d="M307,166 L307,226" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#l)"/>
+</svg>

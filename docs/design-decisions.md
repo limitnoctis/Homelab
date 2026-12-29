@@ -118,7 +118,7 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 - taking over the reverse proxy is no longer sufficient. The NetBird data isn't on that host, and the proxy reaches NetBird only on its two ports.
 
 **What still stops them after that:**
-- they are the user `netbird` on `ctadm`. That user is the VPN control plane, so this remains a valuable target that I can't reduce further.
+- they are an unprivileged service user on `ctadm`. NetBird is the VPN control plane, so this remains a valuable target that I can't reduce further.
 - they still can't read Vaultwarden, the LAPI or Gitea, which run under other users and are confined by SELinux.
 
 ---
@@ -133,7 +133,7 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 **Trade-off:** the connection direction is reversed. According to the principles, that weighs less than keeping keys in the DMZ. The connection is restricted to one port and the reverse proxy's IP.
 
 **To get past this, an attacker needs:**
-- to lift bans: control of the user `traefik` on `ctdmz`, because the agent runs under that user and its credentials are stored there.
+- to lift bans: control of the service user on `ctdmz` that runs the CrowdSec agent.
 - to modify the database itself or steal the bouncer keys: an exploit in the LAPI, reachable on only one port and only from the reverse proxy.
 
 **What still stops them after that:**
@@ -178,7 +178,7 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 - The plugin is community code that runs inside Traefik. It is pinned to a specific version, so a new release is never deployed automatically.
 
 **What still stops them after that:**
-- they are the user `traefik` on `ctdmz`. That user also runs the CrowdSec agent and Alloy, which is a known limitation (see [Project 02](../projects/02-migration-almalinux-podman.md#what-if-someone-gets-in)).
+- they are an unprivileged service user on `ctdmz`. The same user also runs the CrowdSec agent and Alloy, which is a known limitation (see [Project 02](../projects/02-migration-almalinux-podman.md#what-if-someone-gets-in)).
 - no valuable keys on `ctdmz`, only specific ports to specific hosts from the DMZ, no SSH from there and no direct internet access.
 
 ---
@@ -188,14 +188,14 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 
 **Before:** Gitea ran on `ctsrv` in the server network. Initially it stored only my notes and compose files, so SRV was appropriate. My plans then changed: Git is to become the source of all changes, from which Ansible and later the container deployment push out to the hosts. That gives Gitea privileges over other systems, and under my [zone rule](principles.md#1-zones-based-on-privilege) it belongs in ADM.
 
-**Decision:** Gitea moved to `ctadm`, running under its own rootless user `gitea` like every other service. The web interface is served through Traefik like the other internal services. Git over SSH bypasses Traefik and connects directly to the host via its own DNS entry. The old instance on `ctsrv` and its user have been deleted.
+**Decision:** Gitea moved to `ctadm`, running under its own rootless user like every other service. The web interface is served through Traefik like the other internal services. Git over SSH bypasses Traefik and connects directly to the host via its own DNS entry. The old instance on `ctsrv` and its user have been deleted.
 
 **Trade-off:** `ctadm` now runs one more application with a web interface. A vulnerability in Gitea is now a vulnerability in the admin network, on the same host as Vaultwarden, NetBird and the CrowdSec LAPI. I accept this because the alternative would be worse: a Git server in SRV that later pushes into ADM.
 
 **To get past this, an attacker needs:**
 - access to LAN or VPN first. Gitea is internal only, and the IP allowlist in Traefik blocks all requests from the internet.
 - a working exploit for Gitea, or my credentials.
-- and even then, they are only the user `gitea`: rootless, confined by SELinux, with no access to the files of Vaultwarden, NetBird or the LAPI. Going further requires a kernel exploit for root on `ctadm`.
+- and even then, they are only an unprivileged service user: rootless, confined by SELinux, with no access to the files of Vaultwarden, NetBird or the LAPI. Going further requires a kernel exploit for root on `ctadm`.
 
 **What still stops them after that:**
 - `ctadm` can't open SSH connections to other servers. The admin network's rules allow only DNS, NTP and the egress proxy, plus Checkmk polling from the Checkmk VM.
@@ -212,18 +212,20 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 
 **Decision:** `podman-restart.service` is disabled for all service users on `ctadm`, `ctsrv` and `ctdmz`. Each user gets its own systemd user unit, `compose-up.service`, which runs `podman-compose up -d`. The compose file is now the single source of truth for what runs.
 
-**Status:** live for `gitea`. The other service users will follow via the container setup playbook.
+**Status:** live for Gitea. The other service users will follow via the container setup playbook.
 
 **Trade-off:** one additional unit per user to roll out. The playbook handles this, so the effort is small.
 
 ---
 
 ## Push instead of pull for deployments
-*Project 07*
+*Project 11, planned*
 
 **Before:** the plan was for every service user to pull its own compose repository from Gitea on a timer, using a read-only deploy key. Every image used a tag, and Renovate would update them.
 
 **Decision:** no host connects to Git. All images are pinned to the currently running version. For now, I distribute compose files with Ansible ad-hoc commands from my workstation; later, changes will be pushed from the admin side to the hosts. The per-service compose repositories and the pull-based deployment on the hosts have been removed. Renovate is postponed until my documentation is up to date.
+
+**Planned with Renovate:** it opens a pull request in Gitea for every new image version. Once I merge it, the change is pushed to the hosts, and a faulty update is rolled back with `git revert`. Only Gitea itself isn't deployed this way.
 
 **Rationale:** with pull, every host needs a key and a firewall rule to Gitea, which a compromised host could use to reach the admin network. With push, the hosts hold nothing that points back to Git.
 
@@ -238,7 +240,7 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 
 **Limitations and open question:**
 - a tag can still be moved by whoever controls the image in the registry. Pinning by digest would close that gap; I haven't done so yet.
-- pushing from the admin network requires new firewall rules from ADM to the hosts and a key held by a server. That conflicts with my own rule of [no always-on control node](../projects/07-automation-ansible.md#setup), and I need to resolve this before building it.
+- pushing from the admin network requires new firewall rules from ADM to the hosts and a key held by a server. That conflicts with my own rule of [no always-on control node](../projects/07-automation-ansible.md#how-ansible-reaches-the-hosts), and I need to resolve this before building it.
 
 ---
 
@@ -258,7 +260,7 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 - then, to go beyond the photos, an exploit in Immich.
 
 **What still stops them after that:**
-- they land as the user `immich` on `ctsrv`: rootless, confined by SELinux, with no access to other services' files.
+- they land as an unprivileged service user on `ctsrv`: rootless, confined by SELinux, with no access to other services' files.
 - SRV has no privileges over other systems. From `ctsrv`, only DNS, NTP, the egress proxy and the monitoring agents are allowed.
 - no direct internet access, only Squid with the allowlist of `ctsrv`.
 - new and changed files are scanned with YARA immediately, ClamAV runs nightly, and findings are reported to Wazuh.
@@ -283,5 +285,35 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 - for the dashboard: access to my internal networks first.
 
 **What still stops them after that:**
-- they are the user `netbird` on a VM that runs nothing else, with firewalld open only to `ctdmz` and no direct internet access.
+- they are an unprivileged service user on a VM that runs nothing else, with firewalld open only to `ctdmz` and no direct internet access.
 - the admin network isn't reachable from there.
+
+## Ansible
+*Project 07*
+
+- [One playbook for new and existing hosts](decisions/ansible-host-password.md)
+- [Checkmk port only for the Checkmk server](decisions/checkmk-port.md)
+
+## Local AI
+*Project 03*
+
+These decisions have a page each:
+
+- [Security boundaries belong in the operating system](decisions/os-level-boundaries.md)
+- [Code instead of model decisions](decisions/code-instead-of-model-decisions.md)
+- [A plugin that makes agents wait](decisions/wait-plugin.md)
+- [Cloud research first, local as the fallback](decisions/cloud-first-research.md)
+- [Sonnet instead of Opus for the research](decisions/cloud-model-for-research.md)
+- [How the local model uses memory](decisions/strata-memory.md)
+- [One local model instead of two](decisions/one-local-model.md)
+- [Cloud pipe on hold](decisions/cloud-pipe-on-hold.md)
+
+## Automatic homelab documentation
+*Project 09*
+
+- [Fixed topics and complete file lists](decisions/fixed-topics.md)
+- [When the agent asks me something](decisions/when-to-ask.md)
+- [Wazuh checks the hardening, not the AI](decisions/hardening-checks-by-wazuh.md)
+- [A local model will write the public documentation](decisions/local-model-writes-public-docs.md)
+
+Collected for both projects: [Mistakes made](decisions/mistakes-made.md) and [Rejected ideas](decisions/rejected-ideas.md).

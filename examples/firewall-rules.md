@@ -29,6 +29,7 @@ pass    from admin-devices           -> firewall-gui, proxmox-gui, router-gui
 pass    from admin-devices           -> all-servers        [ssh]
 pass    from admin-devices           -> reverse-proxy      [ssh, proxy-admin]
 pass    from admin-devices           -> ctadm              [git-ssh]
+pass    from my-desktop              -> ctadm              [loki]
 pass    from lan                     -> egress-proxy
 pass    from lan-servers             -> wazuh              [agent]
 pass    from lan-servers             -> checkmk            [agent-registration]

@@ -57,6 +57,8 @@ All container hosts share the same build:
 - malware detection: real-time file monitoring with YARA scans on all container hosts and a nightly ClamAV scan on `ctsrv`, with findings reported to Wazuh
 - Checkmk for availability and resources, with Podman monitoring through the Podman API of each service user
 - a security dashboard in Grafana: Alloy ships the proxy logs, CrowdSec sends its alerts, and Grafana queries active bans directly from the LAPI
+- a second, separate dashboard for the [runs of my AI agents](local-ai/runs-and-benchmark.md#benchmark-dashboard)
+- hardening of Loki: it has no login of its own, and with retention enabled, its [deletion API](https://grafana.com/docs/loki/latest/operations/storage/logs-deletion/) is active by default. Any host that can reach Loki could have deleted logs, including the reverse proxy in the DMZ. The API is disabled (`deletion_mode: disabled`), so an attacker on that host can't remove their traces from the logs already shipped. They could still read logs and write new ones; the firewall limits access to the reverse proxy and my desktop
 
 **Remote access:** WireGuard on OPNsense for direct connections; NetBird in relay-only mode for networks that block UDP, with OPNsense as routing peer.
 
