@@ -8,7 +8,7 @@ A language model on my own GPU, and what it takes to get reliable work out of it
 | | |
 |---|---|
 | **Result** | agents that work unattended for about three hours. The same job took about 12 hours in the first version |
-| **Runs on** | a 35B model on an RTX 4060 Ti with 16 GB. A cloud model only gets public information |
+| **Runs on** | a 35B model on an RTX 4060 Ti with 16 GB. A cloud model only gets file paths, versions and setting names, never values |
 | **What it shows** | containing AI agents like any other untrusted software, a clear line between local and cloud data, and improving a system by measuring it |
 | **My part** | I set the requirements, decide on the design and test every change on my own hosts. AI writes the code |
 
@@ -16,7 +16,7 @@ A language model on my own GPU, and what it takes to get reliable work out of it
 
 Configurations, credentials and internal network details should never leave my network. At the same time, I want results I can rely on. Those goals conflict: the strongest models run in the cloud, and what fits on my GPU is weaker.
 
-So this project is about one question: how do I get good work out of a small local model, and where may a cloud model help without seeing private data?
+So this project is about one question: how do I get good work out of a small local model, and where may a cloud model help without seeing my configuration?
 
 ## Overview
 

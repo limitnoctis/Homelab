@@ -7,7 +7,7 @@
 
 Since [Project 02](02-migration-almalinux-podman.md), no server has reached the internet directly. All outbound traffic goes through Squid with a domain allowlist.
 
-That allowlist was shared. Every server could reach every domain that any server needed: the reverse proxy could download Gitea releases, and the photo server could reach the Wazuh package repository. Egress was controlled, but not per host.
+That allowlist was shared. Every server could reach every domain that any server needed: the reverse proxy could download Gitea releases, and the photo server could reach the Wazuh package repository. Egress was controlled, but not per host. Why I use a proxy at all, and what an attacker could still do, is in [Egress through Squid instead of an update rule](../docs/design-decisions.md#egress-through-squid-instead-of-an-update-rule).
 
 ## Goal
 

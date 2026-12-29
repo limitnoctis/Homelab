@@ -16,12 +16,14 @@ The aim wasn't one tool everywhere, but the right tool in the right place, with 
 
 | Layer | Tool | Where | Detects |
 |---|---|---|---|
-| Network | Suricata | OPNsense, WAN and DMZ interfaces | Exploits, C2 traffic, known malicious IPs and TLS fingerprints |
 | Files, real time | Wazuh FIM + YARA | `ctdmz`, `ctadm`, `ctsrv` | Web shells, Linux malware, attacker tools |
 | Files, nightly | ClamAV | `ctsrv` | Common malware in uploaded files |
+| Network | Suricata | OPNsense, WAN and DMZ interfaces | Exploits, C2 traffic, known malicious IPs and TLS fingerprints |
 | Central | Wazuh | admin network | Collects and correlates all of the above |
 
-## Malware detection: two tools, two jobs
+## Malware detection
+
+### Two tools, two jobs
 
 | | YARA | ClamAV |
 |---|---|---|
@@ -31,7 +33,7 @@ The aim wasn't one tool everywhere, but the right tool in the right place, with 
 
 Neither tool is "the safer one". They detect different things and cover each other's gaps.
 
-## Where each tool runs
+### Where each tool runs
 
 | Host | FIM + YARA | ClamAV | Why |
 |---|---|---|---|
@@ -42,7 +44,7 @@ Neither tool is "the safer one". They detect different things and cover each oth
 
 The rule for ClamAV: it only makes sense where external files are stored. Incoming network traffic alone isn't a reason.
 
-## How it works
+### How it works
 
 **Real time with FIM and YARA**
 
@@ -59,7 +61,7 @@ For now, YARA only scans and reports. Automatic deletion or quarantine will foll
 2. It runs as root, because each service's data belongs to a different user.
 3. Findings are written to the system log, which the Wazuh agent reads. Wazuh's built-in ClamAV rules turn them into alerts.
 
-## Malware detection: decisions
+### Decisions
 
 **What is monitored.** On `ctsrv`, the directories where external files arrive are monitored, such as photo uploads and the document inbox. Data that changes constantly or is regenerated anyway is excluded: database files, thumbnails and container image layers. On `ctadm`, the service volumes aren't monitored, since nothing is uploaded there.
 
@@ -69,9 +71,11 @@ For now, YARA only scans and reports. Automatic deletion or quarantine will foll
 
 ## Network intrusion detection with Suricata
 
-**Why Suricata.** CrowdSec bans based on behavior in the proxy logs, and the DNS blocklists stop known malicious domains. What was missing was signature-based detection of attacks in the traffic itself. The free edition of Zenarmor largely duplicates CrowdSec and the DNS blocklists. Suricata adds signatures and writes its alerts in the EVE JSON format that Wazuh already parses.
+### Why Suricata
 
-**Where it runs.**
+CrowdSec bans based on behavior in the proxy logs, and the DNS blocklists stop known malicious domains. What was missing was signature-based detection of attacks in the traffic itself. The free edition of Zenarmor largely duplicates CrowdSec and the DNS blocklists. Suricata adds signatures and writes its alerts in the EVE JSON format that Wazuh already parses.
+
+### Where it runs
 
 | Interface | Suricata | Why |
 |---|---|---|
@@ -82,20 +86,25 @@ For now, YARA only scans and reports. Automatic deletion or quarantine will foll
 
 Suricata can't read TLS-encrypted traffic from the internet. Requests to the reverse proxy are inspected after TLS termination by CrowdSec AppSec.
 
-**Rules.** Only maintained rule sets with a low false positive rate:
+### Rules
+
+Only maintained rule sets with a low false positive rate:
 - all abuse.ch sets: Feodo Tracker, SSL fingerprint blacklist, ThreatFox, URLhaus
 - selected ET Open categories: botnet C2, known compromised and attacking hosts, exploits and exploit kits, malware, coin miners, phishing, attack responses and web server attacks
 
 Noisy categories such as scans, policy and info are excluded. The rules are updated automatically every night.
 
-**How it reaches Wazuh.**
+### How the alerts reach Wazuh
+
 1. Suricata runs on OPNsense in detection mode with Vectorscan as the pattern matcher, which keeps the VM's CPU load low.
 2. The Wazuh agent on OPNsense reads Suricata's EVE log directly, without a detour through syslog.
 3. Wazuh's built-in Suricata decoder turns each entry into an alert.
 
 I tested the chain end to end with traffic that triggers a known signature: the alert appeared both in OPNsense and in the Wazuh dashboard.
 
-**Detection first, blocking later.** In blocking mode, a poorly tuned rule can cut off legitimate traffic, so Suricata runs in detection mode until the rules are tuned. Since OPNsense is a VM with virtio network interfaces, blocking mode will use divert instead of netmap.
+### Detection first, blocking later
+
+In blocking mode, a poorly tuned rule can cut off legitimate traffic, so Suricata runs in detection mode until the rules are tuned. Since OPNsense is a VM with virtio network interfaces, blocking mode will use divert instead of netmap.
 
 ## Limits
 

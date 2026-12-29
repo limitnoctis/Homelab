@@ -35,12 +35,14 @@ The agents, the programs around them and their limits are described in [Project 
 ![Overview: one prompt, three phases, a private repository and a questionnaire](../docs/doc-agent-overview.svg)
 
 1. **Document.** The local model reads one host after the other and writes one page per topic. The basic topics, such as network, firewall and system security, are the same for every host, so nothing important is left to chance ([design decision](../docs/decisions/fixed-topics.md)).
-2. **Research.** For every changed configuration file, the vendor documentation shows what the settings do and which values are recommended. This part can run [in the cloud](03-local-ai-strata.md#cloud-research-with-the-boundary-in-code-ask-docs), because it doesn't need any private data.
+2. **Research.** For every changed configuration file, the vendor documentation shows what the settings do and which values are recommended. This part can run [in the cloud](03-local-ai-strata.md#cloud-research-with-the-boundary-in-code-ask-docs), because it doesn't need any of my configuration values.
 3. **Ask.** The local model compares the recommendations with the real values. Whatever neither the host nor the documentation can explain becomes a question for me ([design decision](../docs/decisions/when-to-ask.md)).
 
 Failed hardening checks of the operating system come directly from Wazuh, without a model ([design decision](../docs/decisions/hardening-checks-by-wazuh.md)).
 
 ### Who does what
+
+Each phase has agents, which judge and write, and wrappers, which do everything that has only one correct answer:
 
 ![Agents and wrappers in the three phases](../docs/doc-agent-process.svg)
 

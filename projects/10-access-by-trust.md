@@ -25,7 +25,7 @@ In short, the admin network hosted a service that anyone on the internet could t
 
 ### Setup
 
-A new VM, `netbird`, in the DMZ: AlmaLinux 10, rootless Podman and a dedicated service user. It was built entirely with Ansible: `new-alma-host` → `alma-prep` → `container-prep` (new) → `container-setup`. The stack starts through `compose-up.service`, as on every other host.
+A new VM, `netbird`, in the DMZ: AlmaLinux 10, rootless Podman and a dedicated service user. It was built entirely with Ansible: `new-alma-host` → `alma-prep` → `container-prep` → `container-setup`. The playbook for the monitoring agents came afterwards, because this VM was missing from both. The full order today is in [Project 07](07-automation-ansible.md#the-playbooks-in-order). The stack starts through `compose-up.service`, as on every other host.
 
 ### Migration instead of a fresh install
 
@@ -73,10 +73,10 @@ Server, relay and STUN run on the new VM, and the peers connect through the rela
 
 - **from the internet:** a vulnerability in the NetBird server, reachable only through the peer endpoints. Every request passes CrowdSec's IP bans first. The dashboard and its login are no longer reachable from the internet.
 - **to reach the dashboard:** an address in my internal networks, meaning access to the LAN or a valid NetBird device. Behind that are CrowdSec with AppSec and the NetBird login.
-- **after a NetBird exploit:** they are an unprivileged service user on a VM that runs nothing else, with rootless containers, SELinux, and firewalld admitting only `ctdmz`.
 
 ### What still stops them after that
 
+- After a NetBird exploit, they are an unprivileged service user on a VM that runs nothing else, with rootless containers, SELinux, and firewalld admitting only `ctdmz`.
 - The NetBird VM is the VPN control plane, holding peers, setup keys and routes. It remains a valuable target, and I can't reduce that. It is, however, no longer in the admin network next to Vaultwarden, the LAPI and Gitea.
 - There is no direct internet access, only Squid with the VM's own allowlist.
 

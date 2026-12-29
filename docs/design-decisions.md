@@ -156,7 +156,7 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 ---
 
 ## Traefik instead of NPMplus
-*After Project 02*
+*Project 02*
 
 **Before:** NPMplus, a web interface on top of nginx. Proxy hosts and access lists were configured by clicking through the browser, and the administrative interface, running on Node.js, sat in the DMZ.
 

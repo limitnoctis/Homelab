@@ -37,4 +37,4 @@ A review revealed weaknesses that network segmentation alone couldn't address:
 4. **No mandatory access control.** Containers had no SELinux isolation.
 5. **Egress by manual switch.** While the update rule was active, every domain was reachable. Forgetting to disable it would have left egress open permanently.
 6. **False positives in Wazuh.** On Ubuntu 26.04, real findings were buried among kernel CVE reports.
-7. **Plain-text DNS.** Every query left the network unencrypted, so my internet provider could see which domains each device resolved. The DNS chain also had one more hop than necessary.
+7. **Plain-text DNS.** Every query left the network unencrypted, so my internet provider could see which domains each device resolved. The DNS chain also had one more hop than necessary. I fixed this one first, before the migration, see [Pi-hole replaced by Unbound](../docs/design-decisions.md#pi-hole-replaced-by-unbound-blocklists-and-dns-over-tls).

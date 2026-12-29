@@ -5,7 +5,7 @@
 
 ## Starting point
 
-A review of [Project 01](01-ubuntu-docker.md#weaknesses-that-led-to-project-02) showed that network segmentation alone wasn't enough: rootful Docker, all services under one user, keys in the DMZ, no mandatory access control, egress controlled by a manual switch, and false positives in Wazuh that buried real findings.
+A review of [Project 01](01-ubuntu-docker.md#weaknesses-that-led-to-project-02) showed that network segmentation alone wasn't enough: rootful Docker, all services under one user, keys in the DMZ, no mandatory access control, egress controlled by a manual switch, and false positives in Wazuh that buried real findings. The unencrypted DNS was already fixed before this project.
 
 ## Why AlmaLinux and Podman
 
@@ -49,22 +49,6 @@ The alternatives were Quadlet (Podman's systemd units) or plain `podman` command
 
 **Trade-off:** podman-compose is a separate community project, so I depend on it, while Quadlet is part of Podman itself. After a reboot, `compose-up.service` starts the stacks, see [compose-up.service instead of podman-restart.service](../docs/design-decisions.md#compose-upservice-instead-of-podman-restartservice).
 
-## Result
-
-| | Project 01 | Project 02 |
-|---|---|---|
-| Container host | Ubuntu + rootful Docker | AlmaLinux 10 + rootless Podman |
-| Mandatory access control | none | SELinux, every volume labeled |
-| Isolation between services | one user for all containers | one Linux user per service |
-| Container networks | shared Docker networks, NetBird next to the reverse proxy | one Podman network per stack, with `isolate` |
-| Host firewall | OPNsense only | plus firewalld, each port restricted to one source IP |
-| Egress | update rule toggled manually | Squid with a domain allowlist |
-| Reverse proxy | NPMplus, configured through a web interface | Traefik, configured as files |
-| NetBird | in the DMZ | in the admin network (moved again in [Project 10](10-access-by-trust.md)) |
-| CrowdSec LAPI | in the DMZ | in the admin network; the DMZ runs only the agent and AppSec |
-| Container monitoring | Portainer | Podman monitoring in Checkmk |
-| DNS | Unbound → Pi-hole → plain DNS upstream | Unbound with blocklists → DNS over TLS to Quad9 |
-
 ## Approach
 
 Each step addresses a specific weakness. The reasoning behind each choice is documented in the [design decisions](../docs/design-decisions.md).
@@ -82,9 +66,25 @@ I made one change at a time and tested each before moving on. Old VMs kept runni
 
 **The difficult part:** each service user has its own UID range, so data can't simply be copied from one user to another. I archived and extracted it from the container's point of view (`podman unshare tar`, `podman volume export/import`), which kept ownership correct without reassigning permissions. Details are in the [runbooks](../docs/runbooks/).
 
+## Result
+
+| | Project 01 | Project 02 |
+|---|---|---|
+| Container host | Ubuntu + rootful Docker | AlmaLinux 10 + rootless Podman |
+| Mandatory access control | none | SELinux, every volume labeled |
+| Isolation between services | one user for all containers | one Linux user per service |
+| Container networks | shared Docker networks, NetBird next to the reverse proxy | one Podman network per stack, with `isolate` |
+| Host firewall | OPNsense only | plus firewalld, each port restricted to one source IP |
+| Egress | update rule toggled manually | Squid with a domain allowlist |
+| Reverse proxy | NPMplus, configured through a web interface | Traefik, configured as files |
+| NetBird | in the DMZ | in the admin network (moved again in [Project 10](10-access-by-trust.md)) |
+| CrowdSec LAPI | in the DMZ | in the admin network; the DMZ runs only the agent and AppSec |
+| Container monitoring | Portainer | Podman monitoring in Checkmk |
+| DNS | Unbound → Pi-hole → plain DNS upstream | Unbound with blocklists → DNS over TLS to Quad9 |
+
 ## What if someone gets in?
 
-A walk-through of an attack on the setup, from the outside in. Each step lists what stops or slows the attacker, and where the limits are.
+A walk-through of an attack, from the outside in. It describes the homelab as it is today, including changes from later projects. Each step lists what stops or slows the attacker, and where the limits are.
 
 **1. Reaching the homelab**
 - Only HTTPS to the reverse proxy and the WireGuard port are open to the internet.
