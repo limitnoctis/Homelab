@@ -8,12 +8,7 @@
 
 The limits of the agents were set in the configuration of OpenCode, the tool they run in. The agent user owned that configuration. On the hosts, a `sudo` list defined what the agent may read.
 
-Two events showed that this isn't enough:
-
-- **Data reached a cloud service.** I forgot a comma in the configuration file. I didn't know that OpenCode doesn't stop in that case, but starts with its defaults: a cloud model and open permissions. Before I noticed, an external service had processed part of my homelab data.
-- **An agent reached the internet from a host.** The `sudo` list only covers commands that run with `sudo`. An agent ran `dnf` as a normal user, and the request went out through my proxy.
-
-Both are described in [Mistakes made](mistakes-made.md).
+Two events showed that this isn't enough: a broken configuration file sent data to a cloud model, and an agent reached the internet from a host although its `sudo` list was limited. Both are described in [Mistakes made](mistakes-made.md).
 
 ## Decision
 

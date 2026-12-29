@@ -1,6 +1,6 @@
 # Services
 
-Every container service runs rootless under its own Linux user.
+Every container service runs rootless under its own Linux user. On `ctdmz`, Traefik, the CrowdSec agent and Alloy form one stack and share a user, which is a [known limitation](design-decisions.md#one-linux-user-per-service).
 
 | Service | Purpose | Host | Network | Reachable from |
 |---|---|---|---|---|

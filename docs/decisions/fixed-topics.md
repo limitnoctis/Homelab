@@ -8,8 +8,10 @@
 
 The agent planned the topics of a host itself. Two problems made the documentation unreliable:
 
-- **Important files were missing by chance.** The `sudo` configuration appeared in four files in one run and in none in the next. `sudo` isn't a service, so it didn't show up where the model was looking.
-- **A rule for one case was applied to all.** When a large topic is split, each part should only get its own files. The rule didn't say that this only applies to split topics, so the model handed out single files everywhere. On `wazuh`, 55 to 80 % fewer paths were documented.
+- **Important files were missing by chance,** depending on what the model counted as part of a topic.
+- **A rule for large topics was applied to every topic,** so far fewer files were documented.
+
+Both are described in [Mistakes made](mistakes-made.md#topics-had-a-name-but-no-content).
 
 ## Decision
 

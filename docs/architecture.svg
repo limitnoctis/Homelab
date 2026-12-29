@@ -74,7 +74,7 @@
 
   
   <line x1="110" y1="70" x2="110" y2="227" stroke="#2f3640" stroke-width="2.5" marker-end="url(#aDark)"/>
-  <text x="120" y="100" font-size="12.5" font-weight="600" fill="#2f3640">inbound: 443 only</text>
+  <text x="120" y="100" font-size="12.5" font-weight="600" fill="#2f3640">inbound: 443 to the proxy</text>
 
   
   <line x1="305" y1="230" x2="305" y2="74" stroke="#b7860b" stroke-width="3" marker-end="url(#aAmber)"/>
@@ -110,5 +110,5 @@
   <text x="752" y="594" font-size="12.5" fill="#4b5563">internal access via proxy</text>
 
   
-  <text x="500" y="632" text-anchor="middle" font-size="12.5" fill="#4b5563">ctdmz · netbird · ctsrv · ctadm: AlmaLinux 10 · rootless Podman · SELinux · one Linux user per service · firewalld open to the reverse proxy only</text>
+  <text x="500" y="632" text-anchor="middle" font-size="12.5" fill="#4b5563">ctdmz · netbird · ctsrv · ctadm: AlmaLinux 10 · rootless Podman · SELinux · one Linux user per service · web ports open to the reverse proxy only</text>
 </svg>

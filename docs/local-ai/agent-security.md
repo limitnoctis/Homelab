@@ -60,7 +60,7 @@ The local research has all three parts, each of them restricted. To exploit it, 
 
 - There is no write access anywhere, so this setup can't be used to change a host.
 - SSH is only allowed from admin devices and trusted VPN peers.
-- Nothing is published automatically. I check everything with gitleaks and by hand before I push it.
+- Nothing is published automatically. I review every change in my own Gitea before I push it to GitHub.
 
 ## What isn't solved yet
 

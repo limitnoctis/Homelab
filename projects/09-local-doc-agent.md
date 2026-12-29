@@ -59,7 +59,7 @@ My two test hosts are `wazuh` and `checkmk`. They run my security and health mon
 ## Next steps
 
 1. **Write my answers back** into the documentation. Without this step, the process ends with the questionnaire.
-2. **More hosts:** the container hosts, then Proxmox and OPNsense.
+2. **More hosts:** the container hosts, then Proxmox and OPNsense. I deliberately left some outdated [firewall rules](../examples/firewall-rules.md) in place to see whether the process finds them.
 3. **Build the way to this repository:** remove secrets, rewrite, review.
 
 ## Background

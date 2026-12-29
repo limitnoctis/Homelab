@@ -9,13 +9,15 @@ I went through every service and asked one question: who can reach it, and does 
 
 - **User-facing services on `ctsrv`:** reachable from the internet only with a client certificate, verified by Traefik (see [Project 08](08-client-ca.md)). Everything else on `ctsrv` is internal.
 - **NetBird:** the peer endpoints are public by design, since clients must reach them from anywhere before they authenticate. However, the NetBird server ran on `ctadm` in the admin network, alongside Vaultwarden, the CrowdSec LAPI and Gitea, and its dashboard with the login page was also reachable from the internet.
-- **Administrative web interfaces:** Proxmox, Wazuh and Checkmk are accessed through the same Traefik instance on `ctdmz` that faces the internet. They are internal only, but they share the entry point with the public services.
+- **Administrative web interfaces:** Wazuh, Checkmk, Grafana and Vaultwarden are accessed through the same Traefik instance on `ctdmz` that faces the internet. They are internal only, but they share the entry point with the public services.
 
 In short, the admin network hosted a service that anyone on the internet could talk to, and the administrative interfaces had no dedicated entry point.
 
+**Where my earlier reasoning fell short:** in [Project 02](02-migration-almalinux-podman.md), I moved NetBird into the admin network, because its keys must not sit on the same host as the public reverse proxy. That part was right. What I underestimated: NetBird is only reachable through Traefik, but it still answers strangers. Whoever breaks out of its container would land right next to my management systems. The better answer to the same principle is the DMZ, on a separate host.
+
 ## Goal
 
-- **Everything that responds without authentication lives in the DMZ.** Nothing in the admin network is reachable from the internet.
+- **NetBird in the DMZ, but not next to the public reverse proxy.** That way, nothing in the admin network answers strangers from the internet, and taking over the proxy doesn't mean taking over the VPN.
 - **Administrative access gets its own entry point:** a second Traefik instance inside the admin network, with certificates from my own CA. The public Traefik in the DMZ no longer routes to administrative interfaces.
 - **Public endpoints only where they are genuinely needed.**
 
@@ -88,6 +90,4 @@ Server, relay and STUN run on the new VM, and the peers connect through the rela
 ## Open points
 
 - **Clean up `ctadm`:** remove the containers, images and volume of the old NetBird instance, disable linger, and delete the old service user with its home directory. Remove the old firewalld rules and the old Squid rule for NetBird on `ctadm`.
-- **Delete the migration archives** on the NetBird VM, since they contain secrets.
 - **Proxmox backup** of the new VM.
-- **NetBird update.** The version is pinned; an update is still pending.

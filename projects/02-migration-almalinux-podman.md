@@ -15,7 +15,7 @@ Before migrating anything, I compared Ubuntu with AlmaLinux and Docker with Podm
 
 | | Ubuntu 26.04 LTS | AlmaLinux 10 |
 |---|---|---|
-| Free security updates | until May 2031, but only for `main` and `restricted`. Canonical's security team doesn't cover `universe` without Ubuntu Pro | until May 2035, for the entire base system |
+| Free security updates | [until May 2031](https://ubuntu.com/security/esm), but only for `main` and `restricted`. Canonical's security team doesn't cover `universe` without Ubuntu Pro | [until May 2035](https://wiki.almalinux.org/release-notes/), for the entire base system |
 | With a subscription | Ubuntu Pro: until May 2036, including `universe`. Free for personal use on up to five machines; with the paid Legacy add-on until May 2041 | not required |
 | Container access control | AppArmor. Docker loads the same `docker-default` profile into every container | SELinux enforcing by default. Every container gets its own SELinux label |
 | CVE fixes | five years for `main`; `universe` only with Pro | follows RHEL: Critical and Important issues are generally fixed, while Moderate and Low issues may be deferred or closed as "won't fix". AlmaLinux has shipped some fixes ahead of RHEL, for example for CVE-2024-1086 (kernel) and CVE-2024-6409 (OpenSSH) |
@@ -36,7 +36,7 @@ AlmaLinux was the first and the firmer decision. I therefore didn't compare the 
 
 **What decided it:**
 1. **SELinux.** The main reason for AlmaLinux was SELinux around the containers. Podman assigns every container its own SELinux label by default. Docker supports SELinux but keeps it disabled by default, so with Docker I would have to enable and maintain the very protection I chose the OS for.
-2. **No daemon.** Rootless Docker still needs a permanently running daemon per user, with an API socket. Anyone who reaches that socket controls all of that user's containers. Podman starts containers directly as its own child processes, with no service and no socket.
+2. **No daemon.** Rootless Docker still needs a permanently running daemon per user, with an API socket. Anyone who reaches that socket controls all of that user's containers. Podman doesn't need a permanent service to run containers. Its API socket is optional. I do enable it for each service user, because Checkmk reads the container status through it, so in my setup the advantage is the missing daemon, not a missing socket.
 3. **Part of the distribution.** Podman comes from the AlmaLinux repositories and is updated with the system. Docker would require an additional repository.
 
 Without SELinux, rootless Docker would have been nearly as good. Most of the arguments for Podman follow from the AlmaLinux decision.
@@ -72,10 +72,10 @@ Each step addresses a specific weakness. The reasoning behind each choice is doc
 1. **Egress through Squid.** *Addresses: egress by manual switch.* Instead of a temporary opening to the entire internet, servers now have permanent access to exactly the domains they need, and nothing else.
 2. **New container host `ctsrv`.** *Addresses: rootful Docker, no mandatory access control, Wazuh false positives.* AlmaLinux with rootless Podman and SELinux. A container escape no longer means root on the VM, and Wazuh findings are usable again.
 3. **One Linux user per service.** *Addresses: all services under one user.* A compromised container can now reach only the files of its own service. Each stack also gets its own Podman network with `isolate: "true"`, so it can't talk to other Podman networks on the same host. Since each service user already has its own network namespace, the gain is small; I set it everywhere for a consistent setup.
-4. **NetBird into the admin network.** *Addresses: keys in the DMZ.* The VPN control plane, with peers, keys and routes into every network, no longer sits next to the reverse proxy.
+4. **NetBird into the admin network.** *Addresses: keys in the DMZ.* The VPN control plane, with peers, keys and routes into every network, no longer sits next to the reverse proxy. Separating the two was right, the admin network wasn't the right place yet, see [Project 10](10-access-by-trust.md).
 5. **CrowdSec split in two.** *Addresses: keys in the DMZ.* The decision database and the firewall bouncer's keys moved to the admin network. Only the agent remains in the DMZ, with an accepted residual risk.
 6. **New reverse proxy host `ctdmz`.** *Addresses: rootful Docker in the DMZ.* NPMplus running rootless with AppSec. The cutover reused the old VM's IP address, so every firewall rule remained valid.
-7. **Checkmk on AlmaLinux with Podman monitoring.** *Addresses: Wazuh false positives on the last Ubuntu VM, and the loss of Portainer.* Portainer doesn't work with rootless Podman, so container monitoring moved into Checkmk. Its Podman plugin queries the Podman API of every service user through that user's own socket. This way Checkmk sees the containers of all services on a host, while each service keeps running rootless under its own user. Container status appears alongside the host's own checks.
+7. **Checkmk on AlmaLinux with Podman monitoring.** *Addresses: Wazuh false positives on the Checkmk VM, which still ran on Ubuntu, and the loss of Portainer.* Portainer doesn't work with rootless Podman, so container monitoring moved into Checkmk. Its Podman plugin queries the Podman API of every service user through that user's own socket. This way Checkmk sees the containers of all services on a host, while each service keeps running rootless under its own user. Container status appears alongside the host's own checks.
 8. **Traefik replaces NPMplus.** *Addresses: an administrative web interface in the DMZ, and a reverse proxy built on nginx with its 2026 vulnerabilities and maintained largely by one person.* Traefik runs rootless under its own user on `ctdmz`, with the CrowdSec bouncer plugin and AppSec. Every virtual host is one YAML file, and shared middlewares such as the IP allowlist are defined in one place. I renamed the log labels in Loki so they no longer depend on the proxy, and adjusted the dashboards once. For the reasoning, see [Traefik instead of NPMplus](../docs/design-decisions.md#traefik-instead-of-npmplus).
 
 I made one change at a time and tested each before moving on. Old VMs kept running until the tests passed and were deleted only afterwards.
@@ -89,7 +89,7 @@ A walk-through of an attack on the setup, from the outside in. Each step lists w
 **1. Reaching the homelab**
 - Only HTTPS to the reverse proxy and the WireGuard port are open to the internet.
 - IPs on the CrowdSec blocklist, bogons and hosts flooding connections are dropped at the firewall before they reach anything.
-- Almost every service behind the proxy is reachable only from LAN and VPN. NetBird is the only service exposed to the internet.
+- Almost every service behind the proxy is reachable only from LAN and VPN. Two are exposed to the internet: the peer endpoints of NetBird, and Immich, which only answers devices with a [client certificate](08-client-ca.md).
 
 **2. Attacking the reverse proxy**
 - CrowdSec AppSec inspects every request as a WAF. Scans and repeated WAF hits lead to bans that the firewall enforces on all ports.
@@ -117,14 +117,15 @@ A walk-through of an attack on the setup, from the outside in. Each step lists w
 
 **6. Exfiltration and command and control**
 - No server has a direct route to the internet, so a reverse shell to the attacker's server fails.
-- The only way out is Squid, which allows only the domains on the allowlist.
+- The only direct way out is Squid, which allows only the domains on the allowlist.
+- *Limit:* data can still be hidden in DNS queries, because servers may query the DNS resolver on the firewall.
 
 **7. Covering tracks**
 - Logs leave the host immediately: Alloy ships proxy logs to Loki in the admin network, CrowdSec sends its alerts there directly, and Wazuh collects host events centrally.
 - An attacker on one host can't delete what is already stored elsewhere.
 
 **8. Recovery**
-- The VMs are backed up with PBS, so a compromised host can be restored to a known state.
+- The VMs are backed up with PBS, so a compromised host can be restored to a known state. The newest one, `netbird`, still has to be added.
 
 ## Open points
 

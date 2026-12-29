@@ -8,13 +8,9 @@
 
 **Decision:** whatever has only one correct answer is left to wrappers: bundles of calls to existing tools, such as `ssh`, `rpm` or `git`, which serve a common purpose in the order in which they are called. Some of mine also check the result. The model reads, describes and asks.
 
+Each decision I leave to the model costs a request, can come out differently in the next run, and can be wrong. Strata has a single slot, so every request I remove also shortens the run directly.
+
 **Result:** 4.6 hours instead of 5.4 for both test hosts, with no measured loss of accuracy. The documentation got narrower: fewer files are described in detail.
-
-## The idea
-
-**The model judges, code does everything mechanical.** A decision that has only one correct answer doesn't need a language model. Each one I leave to the model costs a request, can come out differently in the next run, and can be wrong.
-
-Strata has a single slot, so only one agent can compute at a time. Every request I remove therefore shortens the run directly.
 
 ## What the wrappers do now
 
@@ -61,9 +57,6 @@ I compared every documented value that names a single `file:line` with that line
 
 **Why larger groups didn't hurt:** the share of files without a result stayed the same. I had rejected larger groups earlier because of quality concerns. Measurements from two later runs showed that groups of five did no worse than single files, so I brought them back with a hard limit of five.
 
-**What got worse or narrower:**
-- 132 files are described instead of 145. The security files I looked into, such as `sshd_config` and `sudoers` on `checkmk`, are unchanged package files, which are now only listed. That is intended, but some effective default settings are no longer written down.
-- 221 values have no single `file:line` as their source, compared with 69. Most of those I could classify cite several places, `/proc`, `/sys` or a command. 10 only say "unknown".
-- `checkmk` uses two spellings of the same path, `/omd/…` and `/opt/omd/…`.
+**What got narrower:** 132 files are described instead of 145. Unchanged package files are now only listed. That is intended, but some effective default settings are no longer written down.
 
 **What the numbers don't prove:** this is one run. All changes went in together, and OpenCode moved from 2.5.0 to 2.6.7 in between. The total is measured, but I can't say how much each wrapper contributed. A second run with the same setup has to show whether the result is stable.

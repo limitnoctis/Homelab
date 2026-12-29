@@ -121,67 +121,6 @@ I searched for these three on December 24 and found no study or vendor guidance 
 
 **A rule for a special case is read as a general rule.** My prompts contained a rule for splitting very large topics. The model applied it to every topic, and 55 to 80 % fewer paths were documented on one host. *My rule: put the condition first, and compare the amount of output with the previous run after every prompt change.*
 
-**Still being tested:** the latest changes behind rules 6 and 10 have been through several full runs. Not yet proven in a full run: Sonnet 5.6 for the cloud research and the new rule for which files get a question.
+## Measuring the effect
 
-## Where the rules are built in
-
-| Agent or wrapper | What it does because of these rules | Rules |
-|---|---|---|
-| all agent prompts | same structure, one task, fixed final report | 1, 2, 3 |
-| `project-lead` | only passes on what `run-plan` says | 3, 7 |
-| `host-lead` | judges files and topics, hands out one topic at a time as a form | 1, 2 |
-| `collector` | writes in small parts, marks what it doesn't know | 4, 5 |
-| `ask-host` | decides visibly for every file, checks whether a recommendation applies | 4, 6 |
-| `run-plan` | names exactly one next step, so an interrupted run continues in the right place | 5, 7 |
-| `inventory` | decides from the package database what was changed, and rebuilds its lists for every run | 7, 13 |
-| `topic-build` | compares the result with the complete file list, so nothing is left out unnoticed | 4, 11 |
-| `research-plan` | forms groups of at most five related files | 5, 7 |
-| `cloud-research` | decides what the cloud model may see, and adds version and operating system | 9, 10 |
-| `ask-docs` | checks sources and values, and searches a second time for files without a result | 11 |
-| `questionnaire-build` | copies text word for word, while the model only decides which questions belong together | 7 |
-| `cis-results` | fetches the hardening results from Wazuh and writes every failed check into the questionnaire, without a model | 7, 8 |
-| `ask-check` | lists the files that can need a question at all | 6, 7 |
-| wait plugin | makes a lead agent wait, refuses duplicate starts, commits every finished step and stops the run after a crash | 8, 12 |
-
-## How I compare runs
-
-A Grafana dashboard shows the runs side by side: time, phases, tokens and results. It's only useful if the runs on it are comparable, so I set rules for it:
-
-1. **Only complete runs count.** Both hosts, all phases, starting from empty documentation. After the run, only quality improvements may be left to do, no bug fixes.
-2. **I release each run by hand,** with a git tag. Nothing gets onto the dashboard automatically. In the first series, cloud runs had `-cloud` in their name. Since local and cloud research are combined, a new series starts from zero, and its tags end in `-combined`.
-3. **Every run on the dashboard contains an improvement.** I don't publish the same version twice. This shows me what better quality costs in time.
-4. **Stability is shown by the runs that aren't on the dashboard.** Test runs and failed runs tell me whether the process is reliable.
-5. **Time spent standing still is subtracted,** for example when a run hung overnight.
-6. **No mixed runs.** A run is researched either locally or in the cloud.
-7. **One question at a time.** First, local against cloud research, which is answered: I keep both. Once the process is settled, only the model changes.
-
-### Results so far
-
-| | Dec 21, local | Dec 23, local | Dec 23, cloud | Dec 24, cloud | Dec 24b, cloud | Dec 25, cloud |
-|---|---|---|---|---|---|---|
-| **Total time** | 5.4 h | 4.6 h | 2.0 h | 2.7 h | 3.0 h | 3.1 h |
-| Documentation (always local) | 2.7 h | 2.7 h | 1.4 h | 1.9 h | 2.0 h | 1.6 h |
-| Research | 2.4 h | 1.5 h | 0.2 h | 0.5 h | 0.6 h | 0.5 h |
-| Questions (always local) | 0.3 h | 0.4 h | 0.3 h | 0.4 h | 0.5 h | 0.9 h |
-| Local model responses | 1,850 | 1,230 | 488 | 445 | | |
-| Files described | 145 | 132 | 123 | 130 | 137 | 140 |
-| Files without a result | 12 | 11 | 18 | 2 | 4 | 1 |
-| Cloud usage at list price | – | – | $2.38 | $11.11 | $13.05 | $11.88 |
-
-This is the first series. All cloud runs in it used Opus 5.5.
-
-**What I read from this:** the first cloud run was fast, but it left more files without a result than local research. I improved the search and added recommended hardening values. The next cloud run took 44 minutes longer. About 15 of those minutes went into research, and in return only 2 files had no result instead of 18.
-
-**What it doesn't prove:**
-- Another 26 minutes were added in the documentation phase, and I don't know why yet.
-- The first cloud run didn't have a fixed model yet. The second one did, see rule 13.
-- Several changes went into each run, so I can't say how much a single one contributed.
-- "Described" doesn't mean "correct". I check that separately, with samples against the source.
-
-**Since then:** research is no longer the slowest phase, the questions take longer instead. That led to the new rule for which files get a question, see [When the agent asks me something](decisions/when-to-ask.md).
-
-## Cloud first, local as a fallback
-
-The open question from my comparison rules is answered: I keep both kinds of research. The cloud researches as long as it answers, and the local model takes over one group at a time when the limit is reached. Both look for recommended hardening values. The data and the sources are in the [decision record](decisions/cloud-first-research.md).
-
-**Status:** built on Dec 25. In its first real use, the local model took over 4 groups after the five-hour limit was reached, and the run finished without an error.
+Whether a rule helps is decided by the next run, not by how convincing it sounds. How I compare runs and what came out is in [Runs and benchmark](local-ai/runs-and-benchmark.md).

@@ -1,7 +1,7 @@
 # Project 06 – SIEM: Malware and Network Intrusion Detection with Wazuh
 
 **Status:** In progress. Malware detection runs on the servers, and Suricata runs on WAN and DMZ in detection mode. Tuning and client coverage are next.
-**Period:** November 2026
+**Period:** since November 2026
 
 ## Goal
 
@@ -17,7 +17,7 @@ The aim wasn't one tool everywhere, but the right tool in the right place, with 
 | Layer | Tool | Where | Detects |
 |---|---|---|---|
 | Network | Suricata | OPNsense, WAN and DMZ interfaces | Exploits, C2 traffic, known malicious IPs and TLS fingerprints |
-| Files, real time | Wazuh FIM + YARA | all container hosts | Web shells, Linux malware, attacker tools |
+| Files, real time | Wazuh FIM + YARA | `ctdmz`, `ctadm`, `ctsrv` | Web shells, Linux malware, attacker tools |
 | Files, nightly | ClamAV | `ctsrv` | Common malware in uploaded files |
 | Central | Wazuh | admin network | Collects and correlates all of the above |
 
@@ -38,6 +38,7 @@ Neither tool is "the safer one". They detect different things and cover each oth
 | `ctdmz` | ✓ | – | Most exposed host. Forwards traffic but stores no external files |
 | `ctadm` | ✓ | – | No uploads, but a target after a break-in |
 | `ctsrv` | ✓ | ✓ | Stores external files: photo uploads, scanned documents, synced notes |
+| `netbird` | planned | – | Newest VM. Reachable from the internet through the peer endpoints, stores no external files |
 
 The rule for ClamAV: it only makes sense where external files are stored. Incoming network traffic alone isn't a reason.
 
@@ -94,7 +95,7 @@ Noisy categories such as scans, policy and info are excluded. The rules are upda
 
 I tested the chain end to end with traffic that triggers a known signature: the alert appeared both in OPNsense and in the Wazuh dashboard.
 
-**Detection first, blocking later.** In blocking mode, a poorly tuned rule can cut off legitimate traffic, so Suricata runs in detection mode for one to two weeks first. Since OPNsense is a VM with virtio network interfaces, blocking mode will use divert instead of netmap.
+**Detection first, blocking later.** In blocking mode, a poorly tuned rule can cut off legitimate traffic, so Suricata runs in detection mode until the rules are tuned. Since OPNsense is a VM with virtio network interfaces, blocking mode will use divert instead of netmap.
 
 ## Limits
 
@@ -109,6 +110,7 @@ I tested the chain end to end with traffic that triggers a known signature: the 
 - Suricata tuning: disable false positives, then add custom Wazuh rules that raise abuse.ch and malware hits to a higher level
 - Suricata on the LAN interface, detection only
 - Blocking mode on WAN and DMZ once the rules are tuned
+- `netbird`: FIM + YARA, installed by the playbook for container hosts ([Project 07](07-automation-ansible.md#open-points))
 - Workstation and laptop: FIM + YARA, and ClamAV on the download directory
 - Automatic quarantine once detection has proven reliable
 - Notifications for findings, together with [Project 05](../README.md#projects)

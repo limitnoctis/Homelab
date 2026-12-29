@@ -8,7 +8,7 @@ What went wrong while working with local AI agents, what it caused, and what pre
 
 - **The mistake:** this one is mine. Claude gave me a correct block for `opencode.json`, the configuration of OpenCode. When I added it to the file, I forgot the comma that has to separate it from the rest. The file contained both the model to use and the permissions of the agents, and I didn't know what OpenCode does when it can't read it.
 - **What it caused:** OpenCode didn't stop and didn't show an error. It started with its defaults: a cloud model of the provider instead of my local one, and open permissions. An external service processed part of my homelab data before I noticed.
-- **What prevents it now:** a firewall rule on my desktop blocks the agent user from everything except the homelab, the local model and the documentation proxy. Even with a broken configuration, OpenCode can't reach a cloud model. The file is also checked for valid JSON after every change. I deleted the local copies, started rotating the affected credentials and requested deletion from the provider.
+- **What prevents it now:** a firewall rule on my desktop blocks the agent user from everything except the homelab, the local model and the documentation proxy. Even with a broken configuration, OpenCode can't reach a cloud model. The file is also checked for valid JSON after every change. I replaced all affected credentials, deleted the local copies and requested deletion from the provider.
 - **More:** [Security boundaries belong in the operating system](os-level-boundaries.md)
 
 ## The `sudo` list didn't limit everything

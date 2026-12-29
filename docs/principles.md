@@ -2,6 +2,8 @@
 
 These goals and principles have applied from the start. Every [design decision](design-decisions.md) is measured against them.
 
+When I revise a decision, it's usually not because a principle changed, but because I now understand better what it means technically. [NetBird](design-decisions.md#netbird-on-its-own-vm-in-the-dmz) is the best example.
+
 ## Goals
 
 - **Defense in depth:** every layer is built as if the layer in front of it had already failed.
@@ -16,9 +18,11 @@ Least privilege and zero trust are the goals. I weigh every measure against the 
 
 A system is placed in the zone that matches its privileges over other systems, not the value of its data.
 
-- **ADM:** systems that hold keys to other systems: monitoring, SIEM, password vault, VPN management and the central CrowdSec database.
+- **ADM:** systems that hold keys to other systems: monitoring, SIEM, password vault and the central CrowdSec database.
 - **SRV:** applications without privileges over other systems.
-- **DMZ:** only systems that communicate with the internet directly. Publicly reachable services stay in their own network and are exposed through the reverse proxy.
+- **DMZ:** whatever can be reached from outside.
+
+**Reached through the proxy:** a service that is only reachable from outside through the reverse proxy may stay in its own network, but only if something checks the visitor first. Immich requires a client certificate at Traefik, Vaultwarden is only reachable through the VPN and asks for its password. That leaves two things that answer a stranger without any check: Traefik itself, and behind it the endpoints that NetBird devices need to connect. Both are in the DMZ, on separate hosts.
 
 **Connection direction:** connections from a more trusted zone into a less trusted one are less critical than the reverse. Where keys are stored matters more than the direction, though. A narrowly scoped connection from the DMZ into the admin network is preferable to keeping keys in the DMZ.
 

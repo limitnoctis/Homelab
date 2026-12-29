@@ -72,7 +72,7 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 - **Flatcar:** no package manager; the Wazuh agent could run only as a container and wouldn't see the host's packages.
 - **Debian with rootless Docker:** well supported by Wazuh, but without SELinux isolation for containers.
 
-**Trade-off:** Wazuh's Docker module and Portainer no longer work. Container monitoring is handled by Checkmk's Podman monitoring. RHEL derivatives don't ship the latest Podman release, so I configure network isolation myself with `isolate`.
+**Trade-off:** Wazuh's Docker module and Portainer no longer work. Container monitoring is handled by Checkmk's Podman monitoring. RHEL derivatives don't ship the latest Podman release. Newer versions [isolate networks by default](https://docs.podman.io/en/stable/markdown/podman-network-create.1.html), here I configure it myself with `isolate`.
 
 **To get past this, an attacker needs:**
 - code execution in a container first. Root inside the container is only the unprivileged service user on the host.
@@ -96,6 +96,8 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 
 **Trade-off:** more effort for migration and administration, with secrets and images maintained per user. Administration is done via `machinectl shell <service>@`.
 
+**Limitation:** containers that form one stack share a user. On `ctdmz`, that means Traefik, the CrowdSec agent and Alloy: whoever takes over Traefik also controls the other two.
+
 **To get past this, an attacker needs:**
 - root on the host to read another service's files. A service user owns nothing belonging to other services, and the home directories have mode 700.
 
@@ -105,7 +107,7 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 ---
 
 ## NetBird into the admin network
-*Project 02. Superseded in [Project 10](../projects/10-access-by-trust.md): NetBird now runs on a dedicated VM in the DMZ, see [below](#netbird-on-its-own-vm-in-the-dmz).*
+*Project 02. Corrected in [Project 10](../projects/10-access-by-trust.md): moving NetBird away from the reverse proxy was right, the admin network was the wrong place for it, see [below](#netbird-on-its-own-vm-in-the-dmz).*
 
 **Before:** the NetBird server ran on the same VM as the reverse proxy, in the same Docker network. It manages peers, setup keys and the routes into the internal network. A compromised reverse proxy could have created its own peer with access to every network.
 
@@ -160,7 +162,7 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 
 **Decision:** Traefik with the CrowdSec bouncer plugin and AppSec, running rootless under its own user.
 
-- **nginx vulnerabilities:** in 2026, nginx had several serious vulnerabilities, some allowing remote code execution. The reverse proxy is the only host facing the internet, so it should run on a code base with a better track record.
+- **nginx vulnerabilities:** in 2026, nginx had several serious vulnerabilities, some [allowing remote code execution](https://www.cisecurity.org/advisory/multiple-vulnerabilities-in-nginx-could-allow-for-remote-code-execution_2026-136). The reverse proxy is the only host facing the internet, so it should run on a code base with a better track record.
 - **Go instead of C:** Traefik is written in Go, a memory-safe language. Many classes of bugs that affect C code such as nginx, buffer overflows for example, largely don't occur there.
 - **Maintenance:** NPMplus is a fork of Nginx Proxy Manager, maintained largely by one person. I used it only because the official Nginx Proxy Manager has no CrowdSec support. Traefik is maintained by a company, Traefik Labs. The CrowdSec bouncer for Traefik is a community plugin, but it is actively maintained, supports AppSec and is referenced in CrowdSec's own documentation.
 - **Certificate-based zero trust access:** I plan to publish services with strong authentication instead of hiding everything behind a VPN. Traefik can require client certificates per router, which provides the foundation for that.
@@ -190,12 +192,12 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 
 **Decision:** Gitea moved to `ctadm`, running under its own rootless user like every other service. The web interface is served through Traefik like the other internal services. Git over SSH bypasses Traefik and connects directly to the host via its own DNS entry. The old instance on `ctsrv` and its user have been deleted.
 
-**Trade-off:** `ctadm` now runs one more application with a web interface. A vulnerability in Gitea is now a vulnerability in the admin network, on the same host as Vaultwarden, NetBird and the CrowdSec LAPI. I accept this because the alternative would be worse: a Git server in SRV that later pushes into ADM.
+**Trade-off:** `ctadm` now runs one more application with a web interface. A vulnerability in Gitea is now a vulnerability in the admin network, on the same host as Vaultwarden and the CrowdSec LAPI. I accept this because the alternative would be worse: a Git server in SRV that later pushes into ADM.
 
 **To get past this, an attacker needs:**
 - access to LAN or VPN first. Gitea is internal only, and the IP allowlist in Traefik blocks all requests from the internet.
 - a working exploit for Gitea, or my credentials.
-- and even then, they are only an unprivileged service user: rootless, confined by SELinux, with no access to the files of Vaultwarden, NetBird or the LAPI. Going further requires a kernel exploit for root on `ctadm`.
+- and even then, they are only an unprivileged service user: rootless, confined by SELinux, with no access to the files of Vaultwarden or the LAPI. Going further requires a kernel exploit for root on `ctadm`.
 
 **What still stops them after that:**
 - `ctadm` can't open SSH connections to other servers. The admin network's rules allow only DNS, NTP and the egress proxy, plus Checkmk polling from the Checkmk VM.
@@ -212,9 +214,9 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 
 **Decision:** `podman-restart.service` is disabled for all service users on `ctadm`, `ctsrv` and `ctdmz`. Each user gets its own systemd user unit, `compose-up.service`, which runs `podman-compose up -d`. The compose file is now the single source of truth for what runs.
 
-**Status:** live for Gitea. The other service users will follow via the container setup playbook.
+**Status:** in use for every service.
 
-**Trade-off:** one additional unit per user to roll out. The playbook handles this, so the effort is small.
+**Trade-off:** one additional unit per user. The playbook [`container-setup`](../projects/07-automation-ansible.md#the-playbooks-in-order) installs it, so the effort is small.
 
 ---
 
@@ -254,7 +256,7 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 **Rejected:** Authelia in front of Immich. A second password on top of the certificate and the Immich login would be redundant.
 
 **To get past this, an attacker needs:**
-- a valid client certificate with its key, meaning the key from an enrolled device or the issuing CA key from my PC. The root key is offline.
+- a valid client certificate with its key, meaning the key from an enrolled device, or the key of an issuing CA from my PC and its passphrase. The root key is offline.
 - or a bug in Traefik's TLS handling that bypasses the certificate check.
 - then that user's Immich password.
 - then, to go beyond the photos, an exploit in Immich.
@@ -266,7 +268,7 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 - new and changed files are scanned with YARA immediately, ClamAV runs nightly, and findings are reported to Wazuh.
 
 **Open points:**
-- Traefik currently accepts every certificate my CA has signed. Immich should accept only the certificates intended for it.
+- Traefik can lock out a single device, but it doesn't yet decide which device may use which service, see [Project 08](../projects/08-client-ca.md#open-points).
 - The server certificate is still the wildcard certificate. Dedicated certificates for the public hosts are planned.
 
 ---
@@ -274,11 +276,17 @@ Architecture decisions and their trade-offs, measured against the [principles](p
 ## NetBird on its own VM in the DMZ
 *Project 10*
 
-**Before:** NetBird ran on `ctadm` in the admin network. I had moved it there to get its keys out of the DMZ and away from the reverse proxy. However, NetBird has endpoints that anyone on the internet can reach without authenticating, so the admin network hosted a service that responds without authentication.
+**Before:** NetBird first ran next to the public reverse proxy, then on `ctadm` in the admin network.
 
-**Decision:** everything that responds without authentication lives in the DMZ. NetBird runs on a dedicated VM there, separate from the reverse proxy host. The peer endpoints remain public; the dashboard, the API and the login are internal only. Details are in [Project 10](../projects/10-access-by-trust.md).
+**What I got right and what I didn't:** NetBird holds keys and routes into my networks, so it must not share a host with the public reverse proxy, where everyone from outside arrives. That was right. From it, I concluded that a VPN server belongs in the admin network. It seemed safe, because NetBird is only reachable through Traefik.
 
-**Trade-off:** the VPN control plane is back in the DMZ, but it is alone on its VM, and the reverse proxy host still holds no valuable keys. The alternative was to keep an internet-facing service next to Vaultwarden, the LAPI and Gitea.
+But my [principle](principles.md#1-zones-based-on-privilege) was always that whatever can be reached from outside belongs in the DMZ, and NetBird's peer endpoints answer everyone, even through the proxy. Whoever breaks out of the NetBird container on `ctadm` would be right next to my management systems.
+
+**Decision:** NetBird runs in the DMZ, but on its own VM, separate from the public reverse proxy. The principle is the same as before, I understand better now what it means technically. The peer endpoints remain public; the dashboard, the API and the login are internal only. Details are in [Project 10](../projects/10-access-by-trust.md).
+
+**Why Immich can stay in the server network** although it is public: Traefik rejects every device without a client certificate, so a stranger never reaches Immich itself.
+
+**Trade-off:** the VPN control plane is back in the DMZ, but it is alone on its VM, and the reverse proxy host still holds no valuable keys.
 
 **To get past this, an attacker needs:**
 - a vulnerability in the NetBird server, reachable only through the peer endpoints and CrowdSec's IP bans.

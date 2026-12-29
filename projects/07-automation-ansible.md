@@ -80,9 +80,8 @@ That gave me a working setup quickly, but it doesn't replace knowing Ansible. I 
 
 ## Open points
 
-1. Check that every host's password file is really encrypted. `new-alma-host` once wrote them in plain text; the playbook is fixed.
-2. Extend `container-prep` with what only container hosts need: Wazuh file monitoring with YARA for the service directories, and the Checkmk plugin for Podman.
-3. Optional: a playbook that updates the Wazuh server, started by hand and with a snapshot first.
+1. Extend `container-prep` with what only container hosts need: Wazuh file monitoring with YARA for the service directories, and the Checkmk plugin for Podman. The file monitoring is still missing on the NetBird VM, the first host built with this playbook.
+2. Optional: a playbook that updates the Wazuh server, started by hand and with a snapshot first.
 
 ## Next idea: create the VMs automatically
 

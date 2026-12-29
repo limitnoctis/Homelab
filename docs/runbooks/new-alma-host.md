@@ -1,5 +1,7 @@
 # Runbook: Set up a new AlmaLinux container host
 
+> **Automated:** the playbooks `alma-prep` and `container-prep` now do these steps, see [Project 07](../../projects/07-automation-ansible.md#the-playbooks-in-order). This page describes the manual way, to understand what they do or to set up a host without Ansible.
+
 Goal: an AlmaLinux 10 VM that receives packages and images exclusively through the egress proxy and provides rootless Podman.
 
 ## Prerequisites

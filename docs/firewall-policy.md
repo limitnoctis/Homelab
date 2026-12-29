@@ -1,6 +1,6 @@
 # Firewall Policy
 
-This page describes how rules are structured in OPNsense and on the hosts. The connections allowed between networks are listed in [network segmentation](network-segmentation.md); every individual rule is listed in [firewall rules](../examples/firewall-rules.md).
+This page describes how rules are structured in OPNsense and on the hosts. The connections allowed between networks are listed in [network segmentation](network-segmentation.md); the rules per interface are listed in [firewall rules](../examples/firewall-rules.md).
 
 ## Basic rules
 
@@ -36,7 +36,7 @@ This page describes how rules are structured in OPNsense and on the hosts. The c
 
 In addition to OPNsense, firewalld filters on every container host:
 
-- Every published port has a rich rule that admits only the reverse proxy's IP.
+- Every published port has a rich rule that names the permitted source. For web services, that is only the reverse proxy; the [exceptions](network-segmentation.md#three-layers) are listed separately.
 - Containers bind their ports to the host IP, not to all interfaces.
 
 If one of the two firewalls fails, the other still holds. See the runbook [Expose a service](runbooks/expose-service.md).

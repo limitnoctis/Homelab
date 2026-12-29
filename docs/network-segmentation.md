@@ -1,11 +1,11 @@
 # Network Segmentation
 
-This page lists the networks and the connections allowed between them. How rules are structured is described in the [firewall policy](firewall-policy.md); every individual rule is listed in [firewall rules](../examples/firewall-rules.md).
+This page lists the networks and the connections allowed between them. How rules are structured is described in the [firewall policy](firewall-policy.md); the rules per interface are listed in [firewall rules](../examples/firewall-rules.md).
 
 ## Three layers
 
 1. **OPNsense** between networks. Every rule names source, destination and port; everything else is blocked and logged.
-2. **firewalld** on every container host. Every published port accepts connections only from the reverse proxy's IP.
+2. **firewalld** on every container host. Web services accept connections only from the reverse proxy's IP. Three ports have one more permitted source each, because their traffic doesn't pass the proxy: the CrowdSec LAPI (OPNsense), Loki (my desktop) and Git over SSH (admin devices).
 3. **Podman.** Ports are bound to the host IP instead of `0.0.0.0`, and networks use `isolate`. Since each service user already has its own network namespace, `isolate` adds little security; I set it everywhere for consistency.
 
 ## Allowed connections between networks
@@ -18,7 +18,7 @@ This page lists the networks and the connections allowed between them. How rules
 | DMZ (`ctdmz`) | DMZ (`netbird`) | Reverse proxy to NetBird. Both are in the same network, so the traffic doesn't pass OPNsense; firewalld on the VM admits only `ctdmz` |
 | DMZ (`ctdmz`) | ADM (`ctadm`) | Reverse proxy to Vaultwarden, Grafana, Gitea; log shipping to Loki; agent to CrowdSec LAPI |
 | DMZ (`ctdmz`) | ADM (Wazuh, Checkmk) | Reverse proxy to their web interfaces; agent traffic |
-| DMZ (`ctdmz`) | LAN (Proxmox) | Reverse proxy to the hypervisor web interface |
+| DMZ (`ctdmz`) | LAN (Proxmox) | Not used at the moment: Proxmox isn't behind the reverse proxy, the rule still exists |
 | ADM (Checkmk) | all servers | Agent polling |
 | all servers | ADM (Wazuh, Checkmk) | Agent enrollment and events |
 | Server networks, LAN servers | PRX (Squid) | Updates; the servers' only way to the internet |
@@ -26,7 +26,7 @@ This page lists the networks and the connections allowed between them. How rules
 | LAN, VPN | DMZ (`ctdmz`) | Internal services through the reverse proxy |
 | Admin devices, trusted VPN peers | Firewall, Proxmox, all servers | Web interfaces of firewall and hypervisor; SSH |
 
-Because firewalld opens the container hosts' published ports only to the reverse proxy, their web interfaces are reachable exclusively through it.
+Because firewalld opens the web interfaces on the container hosts only to the reverse proxy, they are reachable exclusively through it.
 
 ## Egress
 

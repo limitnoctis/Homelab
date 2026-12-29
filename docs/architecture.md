@@ -1,6 +1,6 @@
 # Architecture
 
-State as of [Project 02](../projects/02-migration-almalinux-podman.md).
+This page shows the current state. How it came about is described in the [projects](../README.md#projects).
 
 ![Architecture](architecture.svg)
 
@@ -23,14 +23,14 @@ All container hosts share the same build:
 
 - AlmaLinux 10, SELinux in enforcing mode
 - rootless Podman with `podman-compose`
-- one Linux user per service, each with its own subuid and subgid range
-- ports bound to the host IP; firewalld admits only the reverse proxy
+- one Linux user per service, each with its own subuid and subgid range. Containers that form one stack share a user
+- ports bound to the host IP; firewalld admits only the reverse proxy, with a few [exceptions](network-segmentation.md#three-layers) for a single source each
 - package repositories and image pulls through Squid
 - Wazuh and Checkmk agents on the host
 
-| Host | Network | Services (one user each) |
+| Host | Network | Services |
 |---|---|---|
-| `ctdmz` | DMZ | Traefik with CrowdSec agent and AppSec, Alloy |
+| `ctdmz` | DMZ | Traefik, CrowdSec agent with AppSec and Alloy as one stack under one user |
 | `netbird` | DMZ | NetBird server and dashboard, on a dedicated VM |
 | `ctsrv` | SRV | SearXNG, CouchDB, Paperless-ngx, Immich |
 | `ctadm` | ADM | CrowdSec LAPI, Loki + Grafana, Vaultwarden, Gitea |
@@ -54,7 +54,7 @@ All container hosts share the same build:
 **Monitoring and SIEM:**
 - Wazuh with agents on every host, including OPNsense, Proxmox and PBS
 - network intrusion detection: Suricata on OPNsense for WAN and DMZ, with alerts read by the Wazuh agent on the firewall
-- malware detection: real-time file monitoring with YARA scans on all container hosts and a nightly ClamAV scan on `ctsrv`, with findings reported to Wazuh
+- malware detection: real-time file monitoring with YARA scans on `ctdmz`, `ctadm` and `ctsrv` (`netbird` will follow) and a nightly ClamAV scan on `ctsrv`, with findings reported to Wazuh
 - Checkmk for availability and resources, with Podman monitoring through the Podman API of each service user
 - a security dashboard in Grafana: Alloy ships the proxy logs, CrowdSec sends its alerts, and Grafana queries active bans directly from the LAPI
 - a second, separate dashboard for the [runs of my AI agents](local-ai/runs-and-benchmark.md#benchmark-dashboard)

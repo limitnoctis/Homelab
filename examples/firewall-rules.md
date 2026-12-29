@@ -1,8 +1,10 @@
 # Firewall Rules
 
-All OPNsense rules per interface, as pseudocode. Rules are evaluated from top to bottom; the first match wins.
+The OPNsense rules per interface, as pseudocode. Rules are evaluated from top to bottom; the first match wins.
 
 Ports are replaced by service names and addresses by role names. Rules for individual personal apps (messengers, push notifications) are omitted. The principles behind the rules are described in the [firewall policy](../docs/firewall-policy.md).
+
+**Known leftovers.** Some rules are outdated, for example `proxy-admin`, which opened the web interface of the old reverse proxy. That interface no longer exists, so nothing answers there, and the rule only applies to internal devices. I leave these rules in place on purpose for now: they are a test of whether my [automatic documentation](../projects/09-local-doc-agent.md#next-steps) finds them.
 
 ## WAN
 
@@ -30,6 +32,7 @@ pass    from admin-devices           -> all-servers        [ssh]
 pass    from admin-devices           -> reverse-proxy      [ssh, proxy-admin]
 pass    from admin-devices           -> ctadm              [git-ssh]
 pass    from my-desktop              -> ctadm              [loki]
+pass    from lan                     -> reverse-proxy      [https]
 pass    from lan                     -> egress-proxy
 pass    from lan-servers             -> wazuh              [agent]
 pass    from lan-servers             -> checkmk            [agent-registration]
@@ -49,6 +52,7 @@ pass    from trusted-wg-peers        -> firewall-gui, proxmox-gui
 pass    from trusted-wg-peers        -> firewall           [ssh]
 pass    from trusted-wg-peers        -> all-servers        [ssh]
 pass    from trusted-wg-peers        -> reverse-proxy      [proxy-admin]
+pass    from wireguard               -> reverse-proxy      [https]
 pass    from wireguard               -> firewall           [dns]
 pass    from wireguard               -> any                [ntp]
 pass    from browsing-wg-peers       -> internet           [https]

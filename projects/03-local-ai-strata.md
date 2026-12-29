@@ -45,7 +45,7 @@ Open WebUI connects the model to two knowledge bases:
 A small model loses track when one session does everything. With OpenCode, I split the work:
 
 - **Agents** are sessions of the model with one task, their own prompt and an empty context. They read, describe and judge.
-- **Wrappers** are a kind of function that, instead of having its own source code, is a bundle of other functions which, in the order in which they are called, serve a common purpose. The agent makes one call instead of putting the commands together itself, and the result always looks the same. `inventory`, for example, runs the package check of the host (`dpkg --verify` or `rpm -Va`) over SSH and returns every configuration file with its status: changed, unchanged or not from a package.
+- **Wrappers** are a kind of function that bundles other functions instead of doing the work itself. In the order in which they are called, they serve a common purpose. The agent makes one call instead of putting the commands together itself, and the result always looks the same. `inventory`, for example, runs the package check of the host (`dpkg --verify` or `rpm -Va`) over SSH and returns every configuration file with its status: changed, unchanged or not from a package.
 
 Whatever has only one correct answer is left to the wrappers, for example which file was changed, what comes next or whether a page is complete. The model only does what needs judgment ([design decision](../docs/decisions/code-instead-of-model-decisions.md)).
 

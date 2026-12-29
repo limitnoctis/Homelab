@@ -39,4 +39,10 @@ A Grafana dashboard follows every run live and compares it with earlier ones: ti
 - **Separated:** the script has no network access. Alloy, which has it, can't read the database.
 - **No second Loki:** the benchmark uses the existing one with its own stream and retention.
 
-A run only counts if both hosts and all phases are complete, it started from empty documentation, and I released it with a git tag. The full rules are in [How I compare runs](../working-with-ai-agents.md#how-i-compare-runs).
+## How I compare runs
+
+1. **Only complete runs count:** both hosts, all phases, starting from empty documentation. I release each one by hand with a git tag.
+2. **No mixed results.** A run in which the local model had to take over from the cloud doesn't count.
+3. **No run twice.** Every run on the dashboard contains an improvement, so I can see what better quality costs in time.
+4. **Time spent standing still is subtracted,** for example when a run hung overnight.
+5. **One question at a time.** The first was local against cloud research, and the answer was [both](../decisions/cloud-first-research.md). The next one is which small local model works best in the same setup.
