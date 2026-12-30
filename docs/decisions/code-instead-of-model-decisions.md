@@ -4,27 +4,29 @@
 
 **Status:** in use since December 23, 2026.
 
-**Before:** the agents decided everything themselves: which file was changed, which topic it belongs to, which step comes next. Each of these decisions has only one correct answer, but the result differed from run to run.
+## Problem
 
-**Decision:** whatever has only one correct answer is left to wrappers: bundles of calls to existing tools, such as `ssh`, `rpm` or `git`, which serve a common purpose in the order in which they are called. Some of mine also check the result. The model reads, describes and asks.
+The agents decided everything themselves, even where there is only one correct answer: which file was changed, which topic it belongs to, which step comes next. Each of these decisions cost a request, came out differently from run to run, and could be wrong. Strata only works on one request at a time, so every one of them also made the run longer.
 
-Each decision I leave to the model costs a request, can come out differently in the next run, and can be wrong. Strata has a single slot, so every request I remove also shortens the run directly.
+## Decision
 
-**Result:** 4.6 hours instead of 5.4 for both test hosts, with no measured loss of accuracy. The documentation got narrower: fewer files are described in detail.
+Whatever has only one correct answer is left to wrappers: bundles of calls to existing tools, such as `ssh`, `rpm` or `git`, which serve a common purpose in the order in which they are called. Some of mine also check the result. The model reads, describes and asks.
 
-## What the wrappers do now
+## Result
 
-| Wrapper | Before | Now | Effect |
-|---|---|---|---|
-| `run-plan` (new) | `project-lead` worked out the next step itself. On Dec 22, two `host-lead` agents ran at the same time | names exactly one next step, checks the final reports, writes `run.md` and commits | no duplicate agents, and an interrupted run continues at the right step |
-| `inventory --survey` (new option) | `host-lead` sorted every changed file into a topic and a tier. The result differed from run to run | lists every changed or self-created file. For files whose topic never depends on the host, topic and tier are fixed | the model only judges the files that need judgment |
-| `inventory` + `topic-build` | `collector` copied live values into the documentation | code records kernel settings, addresses, routes, listening ports and loaded firewall rules, and writes them into the topic file | no copying errors, fewer tokens |
-| `research-plan` | grouped files by service name, which `collector` words freely. The same host had 28 groups in one run and 38 in the next, 26 of them with a single file | groups by topic and path, in as few groups of at most 5 files as possible | about half as many research agents |
-| `questionnaire-build` (new) | the model copied about 17,000 characters itself, twice, and dropped the finding of every merged question | the model only decides which questions belong together, code writes the file word for word | nothing is lost or reworded |
+The agents judge, and the wrappers do the rest. Each wrapper solves a problem of its own:
 
-Tiers set the depth: A decides whether a service works or who has access, B holds other settings, C is only mentioned.
+| Wrapper | What it took over from the model |
+|---|---|
+| `run-plan` | [naming the next step](run-plan-names-the-next-step.md) |
+| `topic-plan` | [remembering the plan of a host](plan-outside-context.md) |
+| `inventory` | [finding the files of a topic](fixed-topics.md). It also sorts files whose topic never depends on the host |
+| `topic-build`, `questionnaire-build` | [copying values and questions](programs-write-the-values.md) |
+| `research-plan` | [forming the research groups](research-groups-by-code.md) |
 
-## Why the run is faster
+For both test hosts, the first run with wrappers took 4.6 hours instead of 5.4, with no measured loss of accuracy. The documentation got narrower: fewer files are described in detail.
+
+## What it changed
 
 | | Dec 21 run | Dec 23 run |
 |---|---|---|

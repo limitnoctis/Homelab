@@ -307,19 +307,33 @@ But my [principle](principles.md#1-zones-based-on-privilege) was always that wha
 
 These decisions have a page each:
 
-- [Security boundaries belong in the operating system](decisions/os-level-boundaries.md)
-- [Code instead of model decisions](decisions/code-instead-of-model-decisions.md)
-- [A plugin that makes agents wait](decisions/wait-plugin.md)
-- [Cloud research first, local as the fallback](decisions/cloud-first-research.md)
-- [Sonnet instead of Opus for the research](decisions/cloud-model-for-research.md)
+**The model**
 - [How the local model uses memory](decisions/strata-memory.md)
-- [One local model instead of two](decisions/one-local-model.md)
-- [Cloud pipe on hold](decisions/cloud-pipe-on-hold.md)
+
+**Agents for long tasks**
+- [Code instead of model decisions](decisions/code-instead-of-model-decisions.md)
+- [The plan lives outside the context](decisions/plan-outside-context.md)
+- [A plugin that makes agents wait](decisions/wait-plugin.md)
+
+**Cloud research**
+- [Cloud research first, local as the fallback](decisions/cloud-first-research.md)
+- [Research in three stages: Codex, Claude, local](decisions/cloud-model-for-research.md)
+
+**Security**
+- [Security boundaries belong in the operating system](decisions/os-level-boundaries.md)
+
+**Chat**
+- [Browser chats instead of a local replacement](decisions/browser-chats-instead-of-a-local-replacement.md)
 
 ## Automatic homelab documentation
 *Project 09*
 
+- [A program names the next step](decisions/run-plan-names-the-next-step.md)
 - [Fixed topics and complete file lists](decisions/fixed-topics.md)
+- [Software is recognized by its traces](decisions/software-by-its-traces.md)
+- [Programs write the values, the model explains them](decisions/programs-write-the-values.md)
+- [A program forms the research groups](decisions/research-groups-by-code.md)
+- [Documentation with Venus, questions in a run of their own](decisions/separate-questionnaire.md)
 - [When the agent asks me something](decisions/when-to-ask.md)
 - [Wazuh checks the hardening, not the AI](decisions/hardening-checks-by-wazuh.md)
 - [A local model will write the public documentation](decisions/local-model-writes-public-docs.md)

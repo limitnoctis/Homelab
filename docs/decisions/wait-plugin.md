@@ -1,14 +1,10 @@
 # Decision: a plugin that makes agents wait
 
-[← Project 03, Agents for long tasks](../../projects/03-local-ai-strata.md#agents-for-long-tasks)
+[← Project 03, Agents for long tasks](../../projects/03-local-ai-strata.md#agents-for-long-tasks) · [← Project 09, Who does what](../../projects/09-local-doc-agent.md#who-does-what)
 
 **Status:** in use since December 23, 2026.
 
-**Before:** a lead agent starts a sub-agent and should wait for its report. Since version 2.3.0, OpenCode always runs sub-agents in the background, and my lead agent didn't wait, although its prompt told it to.
-
-**Decision:** a small plugin enforces the wait in code.
-
-## The problem
+## Problem
 
 `host-lead` hands one topic at a time to a `collector`, waits for its report and continues. For this, it has to wait.
 
@@ -20,7 +16,7 @@ In the Dec 22 run, it asked for progress more than 130 times and told running co
 - **Speed:** every question is another request to a model with a single slot.
 - **Quality:** a collector that is pushed to finish may stop before it has read everything.
 
-## Why a rule in the prompt wasn't enough
+### Why a rule in the prompt wasn't enough
 
 The rule already existed twice. My prompt said to wait, and OpenCode itself tells the model: "DO NOT sleep, poll, proactively check on its progress, or duplicate this subagent's work" ([source](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/tool/plugin/subagent.ts)). The model still did it.
 
@@ -28,9 +24,9 @@ I'm not the only one: other users [ask for the waiting call back](https://github
 
 That sentence is the reason for the plugin. Something the whole run depends on shouldn't depend on the model following an instruction.
 
-## What the plugin does
+## Decision
 
-The plugin hooks into the call with which `host-lead` starts a `collector`:
+A small plugin enforces the wait in code. It hooks into the call with which `host-lead` starts a `collector`:
 
 1. **Before the call:** it refuses a second collector while one is working, and any message to a collector that has already been started.
 2. **After the call:** it keeps the call open until the collector has sent its final report. The report becomes the result of the call, as it was before 2.3.0.
@@ -46,6 +42,8 @@ Since Dec 24, the plugin and `run-plan` also commit every finished step; the age
 The plugin is a single file without dependencies. It belongs to root, the agents can't change it, and the OpenCode policy allows it explicitly.
 
 ## Result
+
+The plugin makes every lead wait until the agent it started has finished.
 
 In the Dec 23 run, `host-lead` needed 94 responses instead of 184 on Dec 21. Every agent finished successfully, and the watchdog never had to step in. One response of `host-lead` lasted 18 minutes. That isn't a hang: it is the lead waiting for its collector.
 

@@ -15,8 +15,8 @@ Ideas for the local AI projects that I looked into and didn't follow.
 | An extra agent that interprets connections and processes | it added errors before the basics were stable |
 | A coordinator that picks a model per task | all research tasks are the same kind, see [the choice of the cloud model](cloud-model-for-research.md) |
 | **Local model** | |
-| A local model as manager of cloud agents | too slow or too inaccurate, see [Cloud pipe on hold](cloud-pipe-on-hold.md) |
-| A second local model for research | no advantage, see [One local model](one-local-model.md) |
+| A local model as manager of cloud agents | Qwen needed about 3.5 minutes per question and invented details, gpt-oss-20b reversed statements, see [Browser chats instead of a local replacement](browser-chats-instead-of-a-local-replacement.md) |
+| Inkling as a second local model for research | slower than Qwen on my PC, and my graphics card only has room for one model at a time |
 | Anonymizing questions with a model | details got lost. A script replaces names faster and always the same way |
 | **Measurement** | |
 | Sending the documentation itself to the log database | details about my hosts would end up in a system without its own login. Only numbers are sent |

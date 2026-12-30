@@ -26,7 +26,7 @@
 <text x="475.0" y="258.0" text-anchor="middle" font-size="12" fill="#4b5563">checks request</text>
 <text x="475.0" y="275.0" text-anchor="middle" font-size="12" fill="#4b5563">and answer</text>
 <rect x="570" y="80" width="130" height="84" rx="10" fill="#e6f0fb" stroke="#2f6fc4" stroke-width="1.5"/>
-<text x="635.0" y="110.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Claude Code</text>
+<text x="635.0" y="110.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Codex or Claude</text>
 <text x="635.0" y="128.0" text-anchor="middle" font-size="12" fill="#4b5563">one tool only:</text>
 <text x="635.0" y="145.0" text-anchor="middle" font-size="12" fill="#4b5563">doc_get</text>
 <rect x="570" y="340" width="130" height="84" rx="10" fill="#eef1f5" stroke="#2f3640" stroke-width="1.5"/>
@@ -41,8 +41,8 @@
 <path d="M635,164 L635,336" fill="none" stroke="#b7791f" stroke-width="1.8" marker-end="url(#o)" marker-start="url(#o)"/>
 <rect x="790" y="340" width="190" height="84" rx="10" fill="#fdf0dc" stroke="#b7791f" stroke-width="1.5"/>
 <text x="885.0" y="370.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Squid</text>
-<text x="885.0" y="388.0" text-anchor="middle" font-size="12" fill="#4b5563">documentation</text>
-<text x="885.0" y="405.0" text-anchor="middle" font-size="12" fill="#4b5563">domains only</text>
+<text x="885.0" y="388.0" text-anchor="middle" font-size="12" fill="#4b5563">only allowed</text>
+<text x="885.0" y="405.0" text-anchor="middle" font-size="12" fill="#4b5563">domains</text>
 <rect x="790" y="210" width="190" height="70" rx="10" fill="#fdf0dc" stroke="#b7791f" stroke-width="1.5"/>
 <text x="885.0" y="250.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Vendor documentation</text>
 <path d="M700,382 L786,382" fill="none" stroke="#b7791f" stroke-width="1.8" marker-end="url(#o)"/>

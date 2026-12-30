@@ -9,7 +9,7 @@ My method: when a run goes wrong, I look for the cause, search for studies and v
 **In short**
 - A full run took 5.4 hours on December 21 and 2.7 hours on December 24. The number of local model responses fell from 1,850 to 445.
 - The local model is the same in both runs. The time was saved by giving it less to do: code makes the mechanical decisions, and a cloud model researches the public documentation.
-- 14 rules are backed by published sources. For [three more](#what-i-learned-without-finding-a-source), I only have my own runs.
+- 14 rules are backed by published sources. The [rules at the end](#what-i-learned-without-finding-a-source) come only from my own runs.
 
 I build the agents and wrappers with an AI assistant. I set the requirements, decide what goes in, run every test on my own hosts and decide whether a run counts.
 
@@ -45,9 +45,9 @@ My agents write "unknown" when they have no source. They may only claim that som
 
 ### 5. Small pieces, and the state in files
 
-Long results are written in parts of at most 150 lines, and code joins them. Research runs in groups of at most five related files. Plans and progress live in files, so an agent that loses its context gets its task back with one command.
+Long results are written in parts of at most 150 lines, and code joins them. Research runs in groups of at most five related files. Plans and progress live in files, not in the context. A program keeps the work list of each host, and several short sessions work through it, see [The plan lives outside the context](decisions/plan-outside-context.md).
 
-**Evidence:** models that can read 100,000 tokens still [struggled to write more than about 2,000 words](https://arxiv.org/abs/2408.07055) in one go, and splitting the task got them past that limit. Several similar items in one prompt cost [only about 3 points of accuracy and saved 31 to 82 % of the cost](https://arxiv.org/html/2406.10786v3), while mixed tasks did worse. That fits my result: related files in groups of five did no worse than single files. For long work, Anthropic uses [a progress file and the git history](https://anthropic.com/engineering/effective-harnesses-for-long-running-agents).
+**Evidence:** models that can read 100,000 tokens still [struggled to write more than about 2,000 words](https://arxiv.org/abs/2408.07055) in one go, and splitting the task got them past that limit. Several similar items in one prompt cost [only about 3 points of accuracy and saved 31 to 82 % of the cost](https://arxiv.org/html/2406.10786v3), while mixed tasks did worse. That fits my result: related files in groups of five did no worse than single files. For long work, Anthropic uses [a progress file and the git history](https://anthropic.com/engineering/effective-harnesses-for-long-running-agents). A benchmark found that [summaries of a conversation lose details](https://arxiv.org/abs/2611.25673), even with the strongest models.
 
 ### 6. A correct rule can still be the wrong rule
 
@@ -62,6 +62,8 @@ It works the other way round too: I don't call an answer wrong before I've looke
 ### 7. If there is only one correct answer, use code
 
 A language model is for judgment: what does this setting do, and is it worth a question? Which file comes next, whether a file was changed and how files are grouped isn't judgment. Every such decision I leave to a model costs a request, can come out differently next time, and can be wrong.
+
+The same goes for completeness: the model judges, code checks whether something is missing. For that, the prompt must not contain the answer. One of mine had "examples" of services to look for, and the list named every service I had. A complete result could simply come from the list, and a new service might never have been found. Now the prompt describes what software leaves on a host and names no products, see [Software is recognized by its traces](decisions/software-by-its-traces.md).
 
 **Evidence:** Anthropic recommends [the simplest solution that works](https://anthropic.com/engineering/building-effective-agents) and separates fixed workflows in code from agents that decide for themselves.
 
@@ -107,19 +109,27 @@ Before a full run, I send a few groups through the real chain without saving any
 
 ### 14. The setup around the model counts as much as the model
 
-That's why I finish the setup first and compare models afterwards, all in the same setup.
+That's why I finished the setup first and [compared models](local-ai/runs-and-benchmark.md#which-local-model-documents-best) afterwards, all in the same setup.
 
 **Evidence:** a [position paper](https://arxiv.org/html/2605.23950) held one side fixed at a time on 100 coding tasks. Changing the setup moved the results by 8.5 to 13 points, changing the model by only 2.5 to 5. It is a preprint, and its tasks were very different from mine.
 
 ## What I learned without finding a source
 
-I searched for these three on December 24 and found no study or vendor guidance that describes them. That doesn't mean nobody has. Each comes from my own runs only.
+For the first three, I searched on December 24 and found no study or vendor guidance that describes them. That doesn't mean nobody has. For the other four, I haven't looked for sources. All of them come from my own runs only.
 
 **A field in a report becomes a task for the next agent.** My collector lists what it didn't read under "Open:". The lead agent took that as a to-do list and had unchanged files documented, which used 20 of 33 minutes of that topic. The field now has a clear condition, and code removes files that need no work. *My rule: for every field in a report, define what the reader should do with it, including "nothing".*
 
 **Code must not depend on words a model chose.** Research groups were formed by service name, and the agent words that name freely. The same host had 28 groups in one run and 38 in another. Grouping by topic and path fixed it. *My rule: a model may write text for people, but keys, names and groups come from code.*
 
 **A rule for a special case is read as a general rule.** My prompts contained a rule for splitting very large topics. The model applied it to every topic, and 55 to 80 % fewer paths were documented on one host. *My rule: put the condition first, and compare the amount of output with the previous run after every prompt change.*
+
+**Choose the model by the task.** The best model for the documentation isn't automatically the best one for questions. In my comparison, Venus won the first and Swift, narrowly, the second.
+
+**Run each model several times and calculate in percent.** Single runs of the same model vary too much. The useful question is how much more quality I get for how much more time.
+
+**More text isn't more knowledge.** I count values with a source, not pages.
+
+**A second AI checks the first one.** Every finding is reproduced before I accept it, because the second one makes mistakes too.
 
 ## Measuring the effect
 

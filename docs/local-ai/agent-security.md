@@ -8,11 +8,11 @@ This page describes how the agents are contained and what an attacker would need
 
 ## Access to the homelab
 
-- **Every host has a separate user for the agents,** set up with Ansible. Its SSH key only works from my desktop (`from=` and `restrict` in `authorized_keys`).
+- **Every Linux host has a separate user for the agents,** set up with Ansible. Its SSH key only works from my desktop (`from=` and `restrict` in `authorized_keys`).
 - **`sudo` only for listed read commands,** such as `cat`, `ls`, `grep`, `ss` or `nft list`. The list only allows, it never excludes: exclusions with `!` can be bypassed.
 - **Proxmox and OPNsense through two wrappers** that can only send GET requests, with a read-only role. Configuration backups are blocked, because they contain secrets.
 - **Never read:** logs, databases and payload data of services, shadow files, private keys and shell histories.
-- **Secrets** appear in the documentation only as `<REDACTED>`.
+- **Secrets** appear in the documentation only as `<REDACTED>`. For Proxmox and OPNsense, a program redacts secret fields before an agent sees them.
 
 ## Network
 
@@ -20,7 +20,7 @@ This page describes how the agents are contained and what an attacker would need
 |---|---|---|
 | Agents on my desktop | the local model, SSH into the homelab, read-only APIs, Squid | nftables, based on the user |
 | Agents on a host | the host itself and my desktop | systemd slice of the user |
-| Cloud research on my desktop | DNS, Squid and the API of the provider | nftables. If the rule isn't active, the program doesn't start |
+| Cloud research on my desktop | DNS, Squid and the APIs of the two providers | nftables. If the rule isn't active, the program doesn't start |
 
 ## Permissions of the agents
 
@@ -30,10 +30,16 @@ The configuration of OpenCode is in `/etc/opencode` and belongs to root. It can'
 
 The research needs the web, which makes it the most sensitive part. Every request passes two controls:
 
-1. **Squid** only allows documentation domains for my desktop.
+1. **Squid** only allows documentation domains and the two research providers for my desktop.
 2. **`doc-get`,** the only way to these pages, only fetches start pages and links that already appeared on a vendor page. An address the model made up is refused. Query strings are blocked, so no data can leave through the URL. Search terms are applied locally.
 
 Before I enabled the link restriction, I replayed every request of the Dec 21 run against it. No research result would have changed.
+
+The cloud model itself runs under a separate user in a read-only sandbox, without shell and web search. `doc-get` is its only tool.
+
+## Private projects stay out
+
+Some things must never get into the documentation or the cloud. That used to be only a rule. Now code enforces it twice: the file list leaves them out, and directly before every cloud request, the finished text is checked again. One of the two may fail without anything getting out.
 
 ## The lethal trifecta
 
@@ -41,7 +47,7 @@ Simon Willison describes the [lethal trifecta](https://simonwillison.net/2025/Ju
 
 | | Private data | Untrusted content | Way out |
 |---|---|---|---|
-| Cloud research (normal case) | no values, only names selected by code | yes | vendor pages and the API of the provider |
+| Cloud research (normal case) | no values, only names selected by code | yes | vendor pages and the APIs of the providers |
 | Local research (fallback) | documented values, secrets redacted | yes | only links that already exist on vendor pages |
 | All other agents | yes | only text checked by code | none |
 
@@ -61,6 +67,14 @@ The local research has all three parts, each of them restricted. To exploit it, 
 - There is no write access anywhere, so this setup can't be used to change a host.
 - SSH is only allowed from admin devices and trusted VPN peers.
 - Nothing is published automatically. I review every change in my own Gitea before I push it to GitHub.
+
+## A risk I accept: the proxy also allows the research providers
+
+Codex needs OpenAI on the egress list of the proxy. The proxy doesn't distinguish between the users on my desktop, so the agent user, which reads my hosts, could reach the provider as well.
+
+I don't consider that critical. In normal operation, the agent has no reason and no way to go there: its programs only fetch pages from their own list, which is checked in code, and it has no credentials for the provider. It would have to be compromised first, and by then the other layers have already failed.
+
+**What an attacker could do then:** with an account of their own at the provider, they could use this connection to send data out.
 
 ## What isn't solved yet
 

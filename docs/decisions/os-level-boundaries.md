@@ -4,11 +4,14 @@
 
 **Status:** in use since December 2026.
 
-## Before
+## Problem
 
 The limits of the agents were set in the configuration of OpenCode, the tool they run in. The agent user owned that configuration. On the hosts, a `sudo` list defined what the agent may read.
 
-Two events showed that this isn't enough: a broken configuration file sent data to a cloud model, and an agent reached the internet from a host although its `sudo` list was limited. Both are described in [Mistakes made](mistakes-made.md).
+Two events showed that this isn't enough:
+
+- **A missing comma in `opencode.json`.** OpenCode couldn't read the file and started with its defaults: a cloud model instead of my local one, and open permissions ([more](mistakes-made.md#a-missing-comma-sent-data-to-a-cloud-model)).
+- **`dnf` without `sudo`.** The `sudo` list only covers commands that are started with `sudo`. An agent ran `dnf` as a normal user, and the request went out to the internet through my proxy ([more](mistakes-made.md#the-sudo-list-didnt-limit-everything)).
 
 ## Decision
 
@@ -21,9 +24,11 @@ Every limit that matters is enforced by the operating system. The configuration 
 | Agents can't change their own permissions or prompts | configuration in `/etc/opencode`, owned by root. It has the highest precedence, so a file in the repository can't override it |
 | An invalid configuration doesn't go unnoticed | JSON check after every change |
 
-## Consequences
+## Result
 
-- A broken configuration can no longer reach a cloud provider, because the network blocks it.
+The limits of the agents are enforced by the operating system and the network.
+
+- A broken configuration can't connect to an arbitrary cloud provider, because the network blocks it. The proxy allows the providers I use for research, but the agent user has no credentials for them.
 - An agent that follows an injected instruction can't extend its own permissions.
 - Every change to a prompt or a permission needs root on my desktop. I accept that extra step.
 

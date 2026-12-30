@@ -1,25 +1,25 @@
 # Decision: fixed topics and complete file lists
 
-[← Project 09, Documenting a host](../../projects/09-local-doc-agent.md#step-1-in-detail-documenting-a-host)
+[← Project 09, Who does what](../../projects/09-local-doc-agent.md#who-does-what)
 
 **Status:** in use since December 2026.
 
-## Before
+## Problem
 
-The agent planned the topics of a host itself. Two problems made the documentation unreliable:
+`host-lead` planned the topics of a host itself. Two things went wrong:
 
-- **Important files were missing by chance,** depending on what the model counted as part of a topic.
-- **A rule for large topics was applied to every topic,** so far fewer files were documented.
-
-Both are described in [Mistakes made](mistakes-made.md#topics-had-a-name-but-no-content).
+- **A topic had a name, but no content.** The prompt told it to document "system security", but not what belongs in it. In one run, the `sudo` rules were documented in four files. In the next, they were missing completely ([more](mistakes-made.md#topics-had-a-name-but-no-content)).
+- **A rule for large topics was applied to every topic.** Each part of a split topic only gets its own files. The model did that with topics that weren't split at all, and on `wazuh`, 55 to 80 % fewer paths were documented ([more](mistakes-made.md#a-rule-for-large-topics-was-applied-to-every-topic)).
 
 ## Decision
 
-- **Six topics are fixed for every host:** system base, system services, system security, network, firewall and open ports. Their content is defined, not only their name. After them comes one topic per software, and a last one for everything that's left.
+- **Six topics are fixed for every Linux host:** system base, system services, system security, network, firewall and open ports. Their content is defined, not only their name. After them comes one topic per software ([how it is found](software-by-its-traces.md)), and a last one for everything that's left. For Proxmox and OPNsense, the allowed API paths are the topics.
 - **Code provides the file list.** `inventory` lists every file of a topic with its package status, and `topic-build` checks that each of them appears in the finished page.
 - **Every prompt change is measured** against the previous run by the number of documented paths.
 
-## Consequences
+## Result
+
+`host-lead` starts every plan with the same six topics and a complete list of their files.
 
 - Security-relevant files are covered in every run.
 - A missing file is noticed by a program, not by me.

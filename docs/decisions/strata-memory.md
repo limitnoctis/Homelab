@@ -4,7 +4,7 @@
 
 **Status:** solved in December 2026. The workaround was needed for an earlier, larger model. The current model no longer uses it.
 
-## Before
+## Problem
 
 Strata, the engine for the local model, can only work on one conversation at a time. Whenever a lead agent and its sub-agent took turns, both had to be processed again from the start. A cache for parked conversations solves this, but the model held almost all of my RAM. I switched to `--mmap-experts`, which lets the system reclaim that memory.
 
@@ -22,7 +22,7 @@ Strata's own error message pointed to a failing disk. I ruled that out with a SM
 
 `STRATA_ARENA_MMAP=1` instead of `--mmap-experts`. It also lets the system reclaim the memory, but uses a different code path without that buffer.
 
-## Consequences
+## Result
 
 - Enough memory for the conversation cache, and no more crashes from this bug.
 - There is no way back to `--mmap-experts` once the new model file exists ([Strata issue #4044](https://github.com/Niko1221/Strata/issues/4044)).

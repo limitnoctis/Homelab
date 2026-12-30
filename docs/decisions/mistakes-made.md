@@ -8,7 +8,7 @@ What went wrong while working with local AI agents, what it caused, and what pre
 
 - **The mistake:** this one is mine. Claude gave me a correct block for `opencode.json`, the configuration of OpenCode. When I added it to the file, I forgot the comma that has to separate it from the rest. The file contained both the model to use and the permissions of the agents, and I didn't know what OpenCode does when it can't read it.
 - **What it caused:** OpenCode didn't stop and didn't show an error. It started with its defaults: a cloud model of the provider instead of my local one, and open permissions. An external service processed part of my homelab data before I noticed.
-- **What prevents it now:** a firewall rule on my desktop blocks the agent user from everything except the homelab, the local model and the documentation proxy. Even with a broken configuration, OpenCode can't reach a cloud model. The file is also checked for valid JSON after every change. I replaced all affected credentials, deleted the local copies and requested deletion from the provider.
+- **What prevents it now:** a firewall rule on my desktop blocks the agent user from everything except the homelab, the local model and the documentation proxy. Even with a broken configuration, OpenCode can't use a cloud model: the proxy only allows the providers of my research, and the agent user [has no credentials for them](../local-ai/agent-security.md#a-risk-i-accept-the-proxy-also-allows-the-research-providers). The file is also checked for valid JSON after every change. I replaced all affected credentials, deleted the local copies and requested deletion from the provider.
 - **More:** [Security boundaries belong in the operating system](os-level-boundaries.md)
 
 ## The `sudo` list didn't limit everything
@@ -63,3 +63,10 @@ What went wrong while working with local AI agents, what it caused, and what pre
 - **The mistake:** this one was Claude's. My instruction was to think every change through for the complete run before handing it over, not only for the part that changed. Claude delivered an update without doing that, and I installed it.
 - **What it caused:** in the next run, a script crashed on every topic. The local agents thought the mistake was theirs and kept trying to fix their own work. The run continued for about two hours without producing a usable page, and the log showed no error.
 - **What prevents it now:** if a script crashes, all agents stop and the reason is saved. Before every change, the complete process runs with a simulated model, simulated hosts and a simulated cloud. That test would have found the crash.
+
+## The plan of a host was only in the context
+
+- **The mistake:** a single lead agent kept the file lists, the assignments and all reports of a host in its conversation. I had only tested that with hosts that are small enough for it.
+- **What it caused:** on the container hosts, the context regularly overflowed, and the runs took much longer. I only found out when the first attempt across the whole homelab crashed on `ctsrv`. The crash had a different cause: three calls of `inventory` used the same temporary file at the same time.
+- **What prevents it now:** a program keeps the plan in a file, and several short sessions work through it. That was the main fix. For the crash, a lock lets only one call per host write at a time, and each call has its own temporary file. The current run shows whether both hold.
+- **More:** [The plan lives outside the context](plan-outside-context.md)

@@ -33,8 +33,8 @@
 <text x="56" y="465" text-anchor="start" font-size="15" fill="#2f6fc4" font-weight="700">Cloud user</text>
 <text x="56" y="483" text-anchor="start" font-size="12" fill="#4b5563">starts only if its own egress restriction is active</text>
 <rect x="60" y="500" width="210" height="76" rx="10" fill="#e6f0fb" stroke="#2f6fc4" stroke-width="1.5"/>
-<text x="165.0" y="526.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Claude Code</text>
-<text x="165.0" y="544.0" text-anchor="middle" font-size="12" fill="#4b5563">no built-in tools,</text>
+<text x="165.0" y="526.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Codex or Claude</text>
+<text x="165.0" y="544.0" text-anchor="middle" font-size="12" fill="#4b5563">only doc-get,</text>
 <text x="165.0" y="561.0" text-anchor="middle" font-size="12" fill="#4b5563">no web search, no values</text>
 <rect x="310" y="500" width="210" height="76" rx="10" fill="#eef1f5" stroke="#2f3640" stroke-width="1.5"/>
 <text x="415.0" y="526.0" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">ask-docs</text>
@@ -45,7 +45,7 @@
 <rect x="640" y="20" width="340" height="250" rx="12" fill="#eaf6ef" stroke="#2e7d4f" stroke-width="1.5"/>
 <text x="656" y="45" text-anchor="start" font-size="15" fill="#2e7d4f" font-weight="700">Homelab</text>
 <rect x="660" y="62" width="300" height="84" rx="10" fill="#ffffff" stroke="#2f3640" stroke-width="1.5"/>
-<text x="810.0" y="83.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Every host</text>
+<text x="810.0" y="83.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Every Linux host</text>
 <text x="810.0" y="101.5" text-anchor="middle" font-size="12" fill="#4b5563">own user, key valid only from my desktop</text>
 <text x="810.0" y="118.5" text-anchor="middle" font-size="12" fill="#4b5563">sudo: fixed list of read commands</text>
 <text x="810.0" y="135.5" text-anchor="middle" font-size="12" fill="#4b5563">network: only localhost and my desktop</text>
@@ -58,7 +58,7 @@
 <text x="608" y="300" text-anchor="start" font-size="12" fill="#2e7d4f" font-weight="700">read-only</text>
 <rect x="660" y="320" width="300" height="84" rx="10" fill="#fdf0dc" stroke="#b7791f" stroke-width="1.5"/>
 <text x="810.0" y="358.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Squid</text>
-<text x="810.0" y="376.5" text-anchor="middle" font-size="12" fill="#4b5563">documentation domains only</text>
+<text x="810.0" y="376.5" text-anchor="middle" font-size="12" fill="#4b5563">only allowed domains</text>
 <path d="M520,384 L656,384" fill="none" stroke="#b7791f" stroke-width="1.8" marker-end="url(#o)"/>
 <rect x="660" y="440" width="300" height="60" rx="10" fill="#fdf0dc" stroke="#b7791f" stroke-width="1.5"/>
 <text x="810.0" y="466.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Vendor documentation</text>
@@ -66,7 +66,7 @@
 <path d="M810,404 L810,436" fill="none" stroke="#b7791f" stroke-width="1.8" marker-end="url(#o)"/>
 <path d="M540,520 L620,520 L620,396 L656,396" fill="none" stroke="#b7791f" stroke-width="1.8" marker-end="url(#o)"/>
 <rect x="660" y="540" width="300" height="60" rx="10" fill="#e6f0fb" stroke="#2f6fc4" stroke-width="1.5"/>
-<text x="810.0" y="566.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Provider of the cloud model</text>
-<text x="810.0" y="584.5" text-anchor="middle" font-size="12" fill="#4b5563">the only other target of the cloud user</text>
+<text x="810.0" y="566.5" text-anchor="middle" font-size="14" fill="#2f3640" font-weight="700">Providers of the cloud models</text>
+<text x="810.0" y="584.5" text-anchor="middle" font-size="12" fill="#4b5563">the only other targets of the cloud user</text>
 <path d="M540,570 L656,570" fill="none" stroke="#2f6fc4" stroke-width="1.8" marker-end="url(#b)"/>
 </svg>

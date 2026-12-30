@@ -1,10 +1,10 @@
 # Decision: when the agent asks me something
 
-[← Project 09, Documenting a host](../../projects/09-local-doc-agent.md#step-1-in-detail-documenting-a-host)
+[← Project 09, Who does what](../../projects/09-local-doc-agent.md#who-does-what)
 
-**Status:** in use since December 25, 2026, not yet proven in a full run.
+**Status:** in use since December 25, 2026, and proven in full runs. The questions are now [a run of their own](separate-questionnaire.md).
 
-## Before
+## Problem
 
 1. **Questions in the chat.** An agent asked me one question after the other. That took 10 to 15 minutes per question, and I had to be there the whole time.
 2. **One questionnaire, but too many candidates.** Every changed file could lead to a question. The local model kept weighing files like the time zone: one batch took 27 minutes instead of 5, and only 8 of 58 questions were based on a recommendation.
@@ -22,7 +22,9 @@ A question is only asked if
 
 When in doubt, there is no question. Code splits the topics into batches, and each batch gets a new agent, because one agent for a whole host ran out of context.
 
-## Consequences
+## Result
+
+The research decides whether a file is worth a question, and all questions are in one file.
 
 - Every question names the file and the setting it is based on.
 - If the research wrongly rates a file as harmless, the question is missing. That's why the verdict is written into the documentation for every file.
